@@ -3,7 +3,7 @@
 .sereno-app {
   --sereno-content-width:1200px;
   --sereno-bg:#0d141c; --sereno-panel:#151e29; --sereno-ink:#edf3fa;
-  --sereno-muted:#aab7c6; --sereno-line:#2b3746; --sereno-soft:#1d302b;
+  --sereno-muted:#aab7c6; --sereno-line:#2b3746; --sereno-soft:#1e2833;
   --sereno-action:#77bd9c; --sereno-action-ink:#173c32; --sereno-good:#a1d1bd;
   --sereno-link:#d7e2ed;
   --sereno-danger:#ff9baf; --sereno-severe:#ff465f; --sereno-bar:#77bd9c; --sereno-limit:#354e48;
@@ -17,7 +17,7 @@
 }
 .sereno-app.theme-light {
   --sereno-bg:#f1f5f9; --sereno-panel:#fff; --sereno-ink:#1c2e42;
-  --sereno-muted:#536579; --sereno-line:#d7e0ea; --sereno-soft:#e5f0e9;
+  --sereno-muted:#536579; --sereno-line:#d7e0ea; --sereno-soft:#e9eef4;
   --sereno-action:#245b45; --sereno-action-ink:#fff; --sereno-good:#286149;
   --sereno-link:var(--sereno-action);
   --sereno-danger:#aa2943; --sereno-severe:#9f1730; --sereno-bar:#478567; --sereno-limit:#c8dcd1;
