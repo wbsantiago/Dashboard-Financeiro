@@ -6,6 +6,8 @@
   --sereno-muted:#aab7c6; --sereno-line:#2b3746; --sereno-soft:#1e2833;
   --sereno-action:#77bd9c; --sereno-action-ink:#173c32; --sereno-good:#a1d1bd;
   --sereno-link:#d7e2ed;
+  --sereno-expense:#f07882;
+  --sereno-balance:#8bbcff;
   --sereno-danger:#ff9baf; --sereno-severe:#ff465f; --sereno-bar:#77bd9c; --sereno-limit:#354e48;
   --sereno-danger-fill:var(--sereno-danger); --sereno-severe-fill:var(--sereno-severe);
   --sereno-annual-track:#202020;
@@ -20,6 +22,8 @@
   --sereno-muted:#536579; --sereno-line:#d7e0ea; --sereno-soft:#e9eef4;
   --sereno-action:#245b45; --sereno-action-ink:#fff; --sereno-good:#286149;
   --sereno-link:var(--sereno-action);
+  --sereno-expense:#c43d4e;
+  --sereno-balance:#3267b1;
   --sereno-danger:#aa2943; --sereno-severe:#9f1730; --sereno-bar:#478567; --sereno-limit:#c8dcd1;
   --sereno-danger-fill:#dd7186; --sereno-severe-fill:#bf1e39;
   --sereno-annual-track:var(--sereno-soft);
@@ -50,6 +54,8 @@
 .sereno-totals strong { font-size:clamp(23px,2.7vw,34px); font-weight:600; line-height:1.4; letter-spacing:-.9px; display:block; font-variant-numeric:tabular-nums; }
 .sereno-totals small { display:block; color:var(--sereno-muted); margin-top:2px; font-size:12px; }
 .sereno-good-text { color:var(--sereno-good)!important; }
+.sereno-expense-text { color:var(--sereno-expense); }
+.sereno-balance-text { color:var(--sereno-balance); }
 .sereno-danger-text { color:var(--sereno-danger)!important; }
 .sereno-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
 .sereno-section-heading h2 { font-size:17px; font-weight:650; line-height:1.4; letter-spacing:-.3px; }

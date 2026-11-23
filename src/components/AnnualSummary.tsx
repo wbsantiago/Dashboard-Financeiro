@@ -145,7 +145,7 @@ export const AnnualSummary: React.FC<AnnualSummaryProps> = ({
           <p className="text-xs font-bold text-slate-300 mb-1">{payload[0].payload.monthLabel}</p>
           {payload.map((item: any, index: number) => {
             const isRevenue = item.name === 'Entradas';
-            const valueColor = isRevenue ? 'text-emerald-400' : 'text-indigo-400';
+            const valueColor = isRevenue ? 'text-emerald-400' : item.name === 'Saídas' ? 'sereno-expense-text' : 'sereno-balance-text';
             return (
               <div key={index} className="flex justify-between items-center gap-4 text-[10px] my-0.5">
                 <span className="text-slate-500 font-semibold">{item.name}:</span>
@@ -291,8 +291,8 @@ export const AnnualSummary: React.FC<AnnualSummaryProps> = ({
                 <Tooltip content={<CustomChartTooltip />} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11, fontWeight: 500, color: '#94a3b8', paddingTop: 6 }} />
                 <Bar dataKey="Entradas" fill="var(--sereno-good)" radius={[3, 3, 0, 0]} maxBarSize={16} isAnimationActive={entrance.isEntering} animationBegin={0} animationDuration={900} animationEasing="ease-out" />
-                <Bar dataKey="Saídas" fill="var(--sereno-bar)" radius={[3, 3, 0, 0]} maxBarSize={16} isAnimationActive={entrance.isEntering} animationBegin={0} animationDuration={900} animationEasing="ease-out" />
-                <Line type="monotone" dataKey="Saldo" stroke="var(--sereno-action)" strokeWidth={2} dot={false} isAnimationActive={entrance.isEntering} animationBegin={0} animationDuration={1100} animationEasing="ease-out" />
+                <Bar dataKey="Saídas" fill="var(--sereno-expense)" radius={[3, 3, 0, 0]} maxBarSize={16} isAnimationActive={entrance.isEntering} animationBegin={0} animationDuration={900} animationEasing="ease-out" />
+                <Line type="monotone" dataKey="Saldo" stroke="var(--sereno-balance)" strokeWidth={2} dot={false} isAnimationActive={entrance.isEntering} animationBegin={0} animationDuration={1100} animationEasing="ease-out" />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
