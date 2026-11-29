@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => {
       },
       workbox: {
         cacheId: 'financas10-shell',
-        globPatterns: ['index.html', 'assets/*.{js,css}', 'fonts/*.ttf', 'icons/*.png', 'favicon.svg', 'brand-mark.svg'],
+        globPatterns: ['index.html', 'assets/*.{js,css}', 'fonts/*.ttf', 'icons/*.png', 'favicon.svg', 'brand-mark.svg', 'loading.css'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: false,

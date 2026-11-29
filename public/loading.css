@@ -1,0 +1,18 @@
+/* Shared with the HTML fallback so the brand is visible before JavaScript loads. */
+.app-loading {
+  --loading-bg:#0d141c; --loading-ink:#edf3fa; --loading-muted:#aab7c6; --loading-brand:#77bd9c;
+  box-sizing:border-box; width:100%; flex:1; min-height:360px;
+  display:grid; place-items:center; padding:40px 24px;
+  background:var(--sereno-bg,var(--loading-bg)); color:var(--sereno-ink,var(--loading-ink));
+  font-family:Manrope,'Segoe UI',system-ui,sans-serif; text-align:center;
+}
+.app-loading--startup { min-height:100vh; min-height:100dvh; position:fixed; inset:0; z-index:1; }
+.app-loading-content { display:flex; flex-direction:column; align-items:center; max-width:38ch; }
+.app-loading-logo { display:block; width:80px; height:80px; background:var(--sereno-action,var(--loading-brand)); mask:url('/brand-mark.svg') center/contain no-repeat; }
+.app-loading[aria-busy=true] .app-loading-logo { animation:mes-de-boa-loading 1.8s ease-in-out infinite; }
+.app-loading-title { margin:12px 0 8px; font-size:23px; line-height:1.35; font-weight:650; letter-spacing:-.7px; }
+.app-loading-message { margin:0; font-size:13px; line-height:1.7; color:var(--sereno-muted,var(--loading-muted)); }
+@keyframes mes-de-boa-loading { 0%,100% { opacity:.45; transform:scale(.96); } 50% { opacity:1; transform:scale(1); } }
+@media(prefers-color-scheme:light) { .app-loading { --loading-bg:#f1f5f9; --loading-ink:#1c2e42; --loading-muted:#536579; --loading-brand:#245b45; } }
+@media(prefers-reduced-motion:reduce) { .app-loading[aria-busy=true] .app-loading-logo { animation:none; } }
+@media(max-height:500px) { .app-loading { min-height:230px; padding:24px; } .app-loading--startup { min-height:100dvh; } .app-loading-logo { width:64px; height:64px; } }

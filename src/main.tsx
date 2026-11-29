@@ -9,8 +9,10 @@ import { importDataFromJSON } from './utils/storage';
 import { StartupRecovery } from './components/StartupRecovery';
 import { finishCloudCacheCleanup } from './utils/accountDeletion';
 import { db } from './utils/firebase';
+import { AppLoading } from './components/AppLoading';
 
 const root = createRoot(document.getElementById('root')!);
+root.render(<AppLoading startup />);
 async function start() {
   try {
     if (await finishCloudCacheCleanup(db)) { window.location.reload(); return; }
@@ -25,4 +27,5 @@ async function start() {
     root.render(<StartupRecovery onRetry={start} />);
   }
 }
-void start();
+// A local-only preview allows reviewing the transient loading screen without signing in.
+if (!(import.meta.env.DEV && new URLSearchParams(window.location.search).get('preview') === 'loading')) void start();

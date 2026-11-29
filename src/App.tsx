@@ -38,6 +38,7 @@ import { DeviceFiles } from './utils/deviceFiles';
 import { hasNativeStorageError } from './utils/nativePersistence';
 import { Capacitor } from '@capacitor/core';
 import { CloudReadState } from './utils/cloudState';
+import { AppLoading } from './components/AppLoading';
 import { BackupRestore } from './components/BackupRestore';
 import { getExpenseCategories, isArchivedExpenseCategory, mergeCategoryBudgets } from './utils/categories';
 import { createDemoData } from './utils/demoData';
@@ -1687,6 +1688,9 @@ export default function App() {
     ? totalSpentHistory / uniqueMonthsWithExpenses.length 
     : totalSpent;
 
+  const planningUnavailable = !authReady || (storageType === 'cloud' && !cloudState.available);
+  const planningLoading = !authReady || (planningUnavailable && pwa.online && !cloudState.error);
+
   return (
     <PrivacyProvider hidden={privacyMode}>
     <div className={`sereno-app min-h-screen bg-[#0a0a0a] flex flex-col items-center text-white ${!cookieChoice ? 'cookie-choice-pending' : ''} ${privacyMode ? 'privacy-mode-active' : ''} ${theme === 'light' ? 'theme-light light' : 'theme-dark dark'}`}>
@@ -1778,8 +1782,8 @@ export default function App() {
           </div>
         </div>
       </header>
-      <PwaStatus pwa={pwa} cloudConnected={storageType === 'cloud' && !!user} showUpdate={!!cookieChoice && !demoMode}
-        cloudMessage={storageType !== 'cloud' ? '' : cloudState.error || (cloudState.pending ? 'Alterações aguardando confirmação da nuvem.' : !cloudState.available ? (pwa.online ? 'Carregando os dados da conta…' : 'Esta conta ainda precisa ser carregada com internet neste aparelho.') : cloudState.cached ? (pwa.online ? 'Consultando a cópia do aparelho enquanto a conta é atualizada.' : 'Sem internet. Dados da conta disponíveis para consulta; conecte-se para editar.') : '')} />
+      {!planningUnavailable && <PwaStatus pwa={pwa} cloudConnected={storageType === 'cloud' && !!user} showUpdate={!!cookieChoice && !demoMode}
+        cloudMessage={storageType !== 'cloud' ? '' : cloudState.error || (cloudState.pending ? 'Alterações aguardando confirmação da nuvem.' : cloudState.cached ? (pwa.online ? 'Consultando a cópia do aparelho enquanto a conta é atualizada.' : 'Sem internet. Dados da conta disponíveis para consulta; conecte-se para editar.') : '')} />}
       {localSaveError && <div role="alert" className="pwa-status"><p>Não foi possível gravar a cópia local. Exporte um backup e confira o espaço disponível no dispositivo.</p><button type="button" className="sereno-secondary" onClick={async () => { try { await restoreAppData(loadAppData()); setLocalSaveError(false); } catch { triggerNotification('A gravação ainda não foi concluída. Exporte um backup.', 'error'); } }}>Repetir gravação</button></div>}
       {pendingImport && <BackupRestore backup={pendingImport} onCancel={() => setPendingImport(null)} onConfirm={handleConfirmImport} />}
       {deleteAccountOpen && <AccountDeletion account={demoMode ? 'Demonstração — nenhum pedido real será enviado' : user?.email || 'Conta conectada'} onCancel={() => setDeleteAccountOpen(false)} onConfirm={async () => {
@@ -1881,9 +1885,9 @@ export default function App() {
       )}
 
       {/* ÁREA DE CONTEÚDO PRINCIPAL (DASHBOARD) */}
-      {storageType === 'cloud' && !cloudState.available && <p className="sereno-main" role="status">{cloudState.error || (pwa.online ? 'Preparando seu planejamento da conta…' : 'Conecte-se para carregar o planejamento desta conta neste aparelho.')}</p>}
-      <main hidden={storageType === 'cloud' && !cloudState.available || tutorialRoute.page === 'tutorials'} className="sereno-main" id="dashboard-main-area">
-        <DashboardTour userId={user?.uid ?? null} ready={authReady && !!cookieChoice && !cookieManagerOpen && !showConfigPanel && tutorialRoute.page === 'dashboard' && activeView === 'monthly'} demoMode={demoMode} replayRequest={tourReplayRequest} />
+      {planningUnavailable && tutorialRoute.page === 'dashboard' && <AppLoading busy={planningLoading} error={!!cloudState.error} message={cloudState.error || (planningLoading ? 'Carregando seu planejamento…' : 'Conecte-se para carregar o planejamento desta conta neste aparelho.')} />}
+      <main hidden={planningUnavailable || tutorialRoute.page === 'tutorials'} className="sereno-main" id="dashboard-main-area">
+        <DashboardTour userId={user?.uid ?? null} ready={!planningUnavailable && !!cookieChoice && !cookieManagerOpen && !showConfigPanel && tutorialRoute.page === 'dashboard' && activeView === 'monthly'} demoMode={demoMode} replayRequest={tourReplayRequest} />
         <div className="sereno-page-heading">
           <div>
             <h1 id="dashboard-title" tabIndex={-1}>{formatMonthName(selectedMonth)}</h1>
@@ -1963,10 +1967,10 @@ export default function App() {
         )}
       </main>
 
-      {tutorialRoute.page === 'tutorials' && <Suspense fallback={<main className="sereno-main" aria-busy="true"><p role="status">Carregando tutoriais…</p></main>}><TutorialsPage guideId={tutorialRoute.guideId} /></Suspense>}
+      {tutorialRoute.page === 'tutorials' && <Suspense fallback={<AppLoading message="Carregando tutoriais…" />}><TutorialsPage guideId={tutorialRoute.guideId} /></Suspense>}
 
       {/* FOOTER */}
-      <footer className="w-full bg-[#09090b] border-t border-white/5 text-slate-400 py-12 mt-16 text-xs shrink-0 select-none animate-fadeIn text-center">
+      <footer hidden={planningUnavailable && tutorialRoute.page === 'dashboard'} className="w-full bg-[#09090b] border-t border-white/5 text-slate-400 py-12 mt-16 text-xs shrink-0 select-none animate-fadeIn text-center">
         <div className="w-full max-w-4xl mx-auto px-4 flex flex-col items-center gap-6">
           
           {/* Logo Brand Centrado */}

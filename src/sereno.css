@@ -221,7 +221,7 @@
 .sereno-app footer { width:calc(100% - 52px); max-width:calc(var(--sereno-content-width) - 52px); margin:24px auto 0; border-color:var(--sereno-line); padding:26px 0; color:var(--sereno-muted); background:transparent!important; }
 .sereno-app footer>div { gap:16px; }
 .sereno-app footer>div>div:first-child,.sereno-app footer>div>div:nth-child(2) { display:none; }
-.sereno-app>[role="status"] { background:var(--sereno-soft); color:var(--sereno-muted); border-color:var(--sereno-line); }
+.sereno-app>[role="status"]:not(.app-loading) { background:var(--sereno-soft); color:var(--sereno-muted); border-color:var(--sereno-line); }
 .sereno-app #toast-notification { background:var(--sereno-panel); color:var(--sereno-ink); border-color:var(--sereno-line); }
 .sereno-app #toast-notification * { color:inherit; }
 
