@@ -97,7 +97,7 @@ export function layoutMonthlySankey(model: ReturnType<typeof buildMonthlySankey>
   return { compact, width, height, barWidth, flowHeight, roots, branches, categories, nodes, links, expensePort, categoryX };
 }
 
-export function sankeyRibbon(fromX: number, fromY: number, toX: number, toY: number, thickness: number) {
+export function sankeyRibbon(fromX: number, fromY: number, toX: number, toY: number, thickness: number, endThickness = thickness) {
   const bend = (toX - fromX) * .5;
-  return `M${fromX},${fromY}C${fromX + bend},${fromY} ${toX - bend},${toY} ${toX},${toY}L${toX},${toY + thickness}C${toX - bend},${toY + thickness} ${fromX + bend},${fromY + thickness} ${fromX},${fromY + thickness}Z`;
+  return `M${fromX},${fromY}C${fromX + bend},${fromY} ${toX - bend},${toY} ${toX},${toY}L${toX},${toY + endThickness}C${toX - bend},${toY + endThickness} ${fromX + bend},${fromY + thickness} ${fromX},${fromY + thickness}Z`;
 }

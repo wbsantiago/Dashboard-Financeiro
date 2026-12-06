@@ -109,6 +109,23 @@ export function MoneySankey({ revenues, expenses, categoryBudgets, selectedMonth
       onPointerEnter={event => { if (event.pointerType === 'mouse') hoverNode(focusId, { x: event.clientX, y: event.clientY }); }} onPointerLeave={event => { if (event.pointerType === 'mouse') leaveNode(); }} onClick={() => selectNode(focusId)} />;
   }
 
+  function categoryLane(link: PositionedFlowLink) {
+    if (link.source !== 'expenses') return null;
+    const index = layout.categories.findIndex(node => node.id === link.target);
+    const node = layout.categories[index];
+    if (!node) return null;
+    const previous = layout.categories[index - 1], next = layout.categories[index + 1];
+    // Shared boundaries tile the fan without gaps, while the foreground keeps the monetary widths.
+    const top = previous ? (previous.rowY + previous.rowHeight + node.rowY) / 2 : node.rowY;
+    const bottom = next ? (node.rowY + node.rowHeight + next.rowY) / 2 : node.rowY + node.rowHeight;
+    return <path key={`lane:${link.target}`} className="money-sankey-lane" data-lane-target={link.target}
+      data-highlight={active ? related(link) ? 'active' : 'muted' : undefined}
+      d={sankeyRibbon(link.fromX, link.fromY, link.toX + layout.barWidth, top, link.thickness, bottom - top)}
+      style={{ '--sankey-lane-color': link.color } as CSSProperties}
+      onPointerEnter={event => { if (event.pointerType === 'mouse') hoverNode(link.target, { x: event.clientX, y: event.clientY }); }}
+      onPointerLeave={event => { if (event.pointerType === 'mouse') leaveNode(); }} onClick={() => selectNode(link.target)} />;
+  }
+
   const showDiagram = model.totalCents > 0 && width > 0 && (!layout.compact || model.categories.length > 0);
   return <section className="sereno-panel money-sankey" aria-labelledby="money-sankey-title" onKeyDown={event => { if (event.key === 'Escape' && active) { event.preventDefault(); event.stopPropagation(); closeDetails(); } }}>
     <div className="sereno-section-heading"><div><h2 id="money-sankey-title">O caminho do seu dinheiro</h2><p>Entradas, despesas e o valor destinado a guardar e investir</p></div><button type="button" className="sereno-link" onClick={onEditLimits}>Ajustar limites</button></div>
@@ -127,11 +144,16 @@ export function MoneySankey({ revenues, expenses, categoryBudgets, selectedMonth
         {!layout.compact && model.categories.length > 0 && <span className="money-sankey-column-label" style={{ left: layout.categoryX + layout.barWidth + 12 }}>Categorias · % das despesas</span>}
         <svg width={width} height={layout.height} viewBox={`0 0 ${width} ${layout.height}`} aria-hidden="true">
           <defs><clipPath id={clipId}><rect width={width} height={layout.height} className={entrance.isEntering ? 'money-sankey-reveal' : undefined} onAnimationEnd={entrance.finish} /></clipPath></defs>
-          <g clipPath={`url(#${clipId})`}>{layout.links.map(ribbon)}</g>
+          <g clipPath={`url(#${clipId})`}>{layout.links.map(categoryLane)}{layout.links.map(ribbon)}</g>
           {layout.expensePort && <rect x={layout.expensePort.x} y={layout.expensePort.y} width={layout.barWidth} height={layout.expensePort.height} rx={2} fill="var(--sereno-expense)" />}
           {layout.nodes.map(node => <rect key={node.id} x={node.x} y={node.y} width={layout.barWidth} height={node.height} rx={2} fill={node.color} />)}
         </svg>
-        {layout.nodes.map(node => nodeButton(node, 'money-sankey-node', { top: node.rowY, minHeight: node.rowHeight, left: node.labelX, width: node.labelWidth }))}
+        {layout.nodes.map(node => nodeButton(node, 'money-sankey-node', {
+          top: node.rowY, minHeight: node.rowHeight,
+          left: node.kind === 'category' ? node.x + layout.barWidth : node.labelX,
+          width: node.labelWidth + (node.kind === 'category' ? 12 : 0),
+          '--sankey-category-color': node.color,
+        } as CSSProperties))}
       </div>}
       {active && <SankeyDetail node={active} id={tooltipId} onClose={closeDetails} onEditLimits={onEditLimits} onPointerEnter={cancelClose} onPointerLeave={leaveNode} style={tooltipStyle} />}
     </div>
