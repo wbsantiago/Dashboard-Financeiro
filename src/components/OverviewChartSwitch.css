@@ -1,0 +1,28 @@
+.overview-chart-panel>.overview-chart-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:16px 24px; }
+.overview-chart-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 18px; }
+.overview-chart-actions>.sereno-link { margin-left:auto; }
+.overview-chart-panel>.overview-chart-heading { padding-bottom:20px; margin-bottom:22px; border-bottom:1px solid var(--sereno-line); }
+.overview-subchart-heading { margin-bottom:20px; }
+.overview-subchart-heading h3 { font-size:15px; line-height:1.5; font-weight:650; }
+.overview-subchart-heading p { margin-top:4px; color:var(--sereno-muted); font-size:12px; line-height:1.6; }
+.overview-pie-grid>.overview-distribution-side { padding-left:24px; border-left:1px solid var(--sereno-line); }
+.overview-chart-switch { display:inline-flex; align-items:stretch; padding:3px; gap:3px; border:1px solid var(--sereno-line); border-radius:9px; background:var(--sereno-bg); }
+.overview-chart-switch button { display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:8px 10px; min-height:36px; border-radius:6px; color:var(--sereno-muted); font-size:12px; font-weight:650; line-height:1.4; white-space:nowrap; }
+.overview-chart-switch button[aria-pressed=true] { background:color-mix(in srgb,var(--sereno-ink) 10%,var(--sereno-panel)); color:var(--sereno-ink); }
+.overview-chart-switch button:hover { color:var(--sereno-ink); }
+@media(max-width:900px) {
+  .overview-chart-panel>.overview-chart-heading { grid-template-columns:1fr; }
+  .overview-chart-actions { justify-self:end; }
+}
+@media(max-width:800px) {
+  .overview-pie-grid>.overview-distribution-side { padding:22px 0 0; border:0; border-top:1px solid var(--sereno-line); }
+  .overview-pie-grid>.overview-distribution-side[data-collapsed] { padding:0; border:0; }
+}
+@media(max-width:600px) {
+  .sereno-app .overview-chart-panel { padding:18px 14px; }
+  .overview-chart-heading h2 { font-size:16px; }
+  .overview-chart-heading p { font-size:11px; }
+  .overview-chart-actions { justify-self:stretch; }
+  .overview-chart-switch { flex:1; }
+  .overview-chart-switch button { flex:1; min-height:42px; padding:8px; }
+}

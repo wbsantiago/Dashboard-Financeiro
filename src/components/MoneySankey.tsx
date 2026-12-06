@@ -127,8 +127,7 @@ export function MoneySankey({ revenues, expenses, categoryBudgets, selectedMonth
   }
 
   const showDiagram = model.totalCents > 0 && width > 0 && (!layout.compact || model.categories.length > 0);
-  return <section className="sereno-panel money-sankey" aria-labelledby="money-sankey-title" onKeyDown={event => { if (event.key === 'Escape' && active) { event.preventDefault(); event.stopPropagation(); closeDetails(); } }}>
-    <div className="sereno-section-heading"><div><h2 id="money-sankey-title">O caminho do seu dinheiro</h2><p>Entradas, despesas e o valor destinado a guardar e investir</p></div><button type="button" className="sereno-link" onClick={onEditLimits}>Ajustar limites</button></div>
+  return <section className="money-sankey" aria-label="Fluxo das entradas e despesas" onKeyDown={event => { if (event.key === 'Escape' && active) { event.preventDefault(); event.stopPropagation(); closeDetails(); } }}>
     <div className="money-sankey-context"><p className="money-sankey-caption">Projeção após as despesas lançadas, inclusive as pendentes.</p>{warnings > 0 && <span className="money-sankey-warning-count"><i aria-hidden="true" />{warnings} {warnings === 1 ? 'categoria acima do teto' : 'categorias acima do teto'}</span>}</div>
     <div ref={visual} className="money-sankey-visual">
       {model.totalCents === 0 && <p className="sereno-empty money-sankey-empty">Registre entradas e despesas para planejar quanto guardar e investir neste mês.</p>}

@@ -77,6 +77,7 @@ import { CategoryBudgets, type CategoryBudgetsHandle } from './components/Catego
 import { ExpenseTracker } from './components/ExpenseTracker';
 import { ChartsView, SpendingHistory } from './components/ChartsView';
 import { MoneySankey } from './components/MoneySankey';
+import { OverviewChartSwitch } from './components/OverviewChartSwitch';
 import { calculateMonthlyPlan } from './utils/monthlyPlan';
 import { AnnualSummary } from './components/AnnualSummary';
 import { AppSettings, type SettingsSection, type OverviewChart } from './components/AppSettings';
@@ -1887,7 +1888,15 @@ export default function App() {
             futureInstallmentsDebt={futureInstallmentsDebt}
             expenses={data.expenses}
           />
-          <div className={showSankey ? 'sankey-layout' : 'sereno-charts-grid'} id="middle-dashboard-layout">
+          <section className="sereno-panel overview-chart-panel" id="middle-dashboard-layout" aria-labelledby="overview-chart-title">
+            <div className="sereno-section-heading overview-chart-heading">
+              <div><h2 id="overview-chart-title">O caminho do seu dinheiro</h2><p>Entradas, despesas e o valor destinado a guardar e investir</p></div>
+              <div className="overview-chart-actions">
+                <OverviewChartSwitch value={overviewChart} onChange={changeOverviewChart} />
+                <button type="button" className="sereno-link" onClick={openCategoryLimits}>Ajustar limites</button>
+              </div>
+            </div>
+            <div className={showSankey ? 'sankey-layout' : 'sereno-charts-grid overview-pie-grid'}>
             {showSankey ? <MoneySankey
               revenues={data.revenues || []}
               plannedSavings={monthlyPlan.plannedSavings}
@@ -1899,9 +1908,8 @@ export default function App() {
               expenses={data.expenses}
               categoryBudgets={effectiveCategoryBudgets}
               selectedMonth={selectedMonth}
-              onEditLimits={() => categoryBudgetsRef.current?.openLimits()}
             />}
-            <div className={!showSankey && hideMobileBudgets ? 'sereno-hide-mobile-distribution' : ''}>
+            <div className={!showSankey && hideMobileBudgets ? 'overview-distribution-side sereno-hide-mobile-distribution' : 'overview-distribution-side'} data-collapsed={!showSankey && hideMobileBudgets || undefined}>
               <CategoryBudgets
                 ref={categoryBudgetsRef}
                 showDistribution={!showSankey}
@@ -1910,7 +1918,8 @@ export default function App() {
                 onUpdateBudgets={handleUpdateCategoryBudgets}
               />
             </div>
-          </div>
+            </div>
+          </section>
           <SpendingHistory expenses={data.expenses} selectedMonth={selectedMonth} />
         </div>
         <div hidden={activeView !== 'entries'} id="bottom-tracker-layout">

@@ -128,9 +128,9 @@ export const CategoryBudgets = forwardRef<CategoryBudgetsHandle, CategoryBudgets
   };
 
   return (
-    <div className={showDistribution ? 'sereno-panel sereno-distribution' : 'category-limits-controller'} id={showDistribution ? 'category-budgets-card' : undefined}>
+    <div className={showDistribution ? 'sereno-distribution' : 'category-limits-controller'} id={showDistribution ? 'category-budgets-card' : undefined}>
       {showDistribution && <>
-      <div className="sereno-section-heading"><h2>Para onde foi</h2></div>
+      <div className="overview-subchart-heading"><h3>Distribuição por categoria</h3><p>Participação de cada categoria nas despesas do mês</p></div>
       <div className="sereno-distribution-body">
       {pieChartData.length === 0 ? <p className="sereno-empty">Ainda não há despesas neste mês. Adicione uma despesa para ver a distribuição.</p> : <>
         {distView === 'donut' && <div className="sereno-donut-figure" role="group" tabIndex={0} aria-label="Distribuição de despesas por categoria. Use as setas para consultar valores e percentuais." onPointerLeave={e => { if (e.pointerType === 'mouse') setActiveIndex(null); }} onBlur={e => { if (e.target === e.currentTarget) setActiveIndex(null); }} onKeyDown={e => {

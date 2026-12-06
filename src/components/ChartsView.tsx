@@ -9,7 +9,7 @@ import { useBackHandler } from '../hooks/useBackHandler';
 
 interface ChartProps { expenses: Expense[]; selectedMonth: string; }
 
-export const ChartsView: React.FC<ChartProps & { categoryBudgets: CategoryBudget[]; onEditLimits: () => void }> = ({ expenses, categoryBudgets, selectedMonth, onEditLimits }) => {
+export const ChartsView: React.FC<ChartProps & { categoryBudgets: CategoryBudget[] }> = ({ expenses, categoryBudgets, selectedMonth }) => {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   useBackHandler(activeCategory !== null, () => setActiveCategory(null), 40);
   const rows = useMemo(() => {
@@ -28,8 +28,8 @@ export const ChartsView: React.FC<ChartProps & { categoryBudgets: CategoryBudget
   }, [expenses, categoryBudgets, selectedMonth]);
   const active = rows.find(r => r.category === activeCategory);
   const entrance = useChartEntrance(rows.some(row => row.spent > 0));
-  return <section className="sereno-panel sereno-comparison" aria-labelledby="comparison-title">
-    <div className="sereno-section-heading"><div><h2 id="comparison-title">Gastos e limites</h2><p>Quanto do limite de cada categoria já foi usado</p></div><button type="button" className="sereno-link" onClick={onEditLimits}>Ajustar limites</button></div>
+  return <section className="sereno-comparison" aria-labelledby="comparison-title">
+    <div className="overview-subchart-heading"><h3 id="comparison-title">Gastos e limites</h3><p>Quanto do limite de cada categoria já foi usado</p></div>
     <div className="sereno-bar-key"><span><i />Gasto do limite</span><span><i />Limite da categoria (100%)</span></div>
     <div className="category-usage-chart">
       <div className="category-usage-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
