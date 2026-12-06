@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
-import { DEFAULT_REMINDERS, reminderPreferences } from '../src/utils/reminders';
+import { DEFAULT_REMINDERS, reminderPreferences, reminderAlarms } from '../src/utils/reminders';
+import { getLocalDateStr } from '../src/utils/format';
 const compiled = ts.transpileModule(fs.readFileSync(new URL('../src/utils/reminderNotifications.ts', import.meta.url), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } }).outputText;
 function harness(native = true) {
   const preferences = new Map<string, string>(), calls: any[] = [];
@@ -56,6 +57,23 @@ test('preferences are opt-in and isolated between local planning and Google iden
   await h.service.saveReminderPreferences('cloud:user-a', { enabled: true, daysBefore: 3, time: '08:15' });
   assert.equal((await h.service.loadReminderPreferences('cloud:user-a')).enabled, true);
   assert.equal((await h.service.loadReminderPreferences('cloud:user-b')).enabled, false); assert.equal((await h.service.loadReminderPreferences('local')).enabled, false);
+});
+
+test('an existing one-day schedule is replaced with three days and due day, preserving permission and hour', async () => {
+  const h = harness(), now = new Date();
+  const due = new Date(now); due.setDate(due.getDate() + 10); due.setHours(8, 15, 0, 0);
+  const oldBefore = new Date(due); oldBefore.setDate(oldBefore.getDate() - 1);
+  const id = (at: Date) => 170000000 + Number(getLocalDateStr(at).replaceAll('-', ''));
+  await h.service.reconcileReminderNotifications([oldBefore, due].map(at => ({ id: id(at), at })));
+  h.preferences.set('payment-reminders-v1:cloud:user-a', JSON.stringify({ enabled: true, daysBefore: 1, time: '08:15' }));
+  const prefs = await h.service.loadReminderPreferences('cloud:user-a');
+  assert.deepEqual(prefs, { enabled: true, daysBefore: 3, time: '08:15' });
+  const alarms = reminderAlarms([{ key: 'expense:one', title: 'Private', dueDate: getLocalDateStr(due), value: 100, kind: 'boleto', month: getLocalDateStr(due).slice(0, 7), count: 1 }], prefs, now);
+  await h.service.reconcileReminderNotifications(alarms);
+  assert.deepEqual(h.pending().map(n => n.id).sort(), alarms.map(a => a.id).sort());
+  assert.ok(h.calls.some(c => c[0] === 'cancel' && c[1].some((n: any) => n.id === id(oldBefore))));
+  assert.equal(h.calls.some(c => c[0] === 'request'), false);
+  assert.ok(h.pending().every(n => n.schedule.at.getHours() === 8 && n.schedule.at.getMinutes() === 15));
 });
 test('web never calls native notification APIs or writes device preferences', async () => {
   const h = harness(false); await h.service.reconcileReminderNotifications([alarm()]);

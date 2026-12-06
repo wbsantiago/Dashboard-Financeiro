@@ -67,15 +67,30 @@ test('backup round-trip retains due dates, cards and principal; old backups do n
 });
 test('alarms are local daytime summaries, deduplicate dates, omit past/paid, and remain inside rolling 90-day horizon', () => {
   const items = paymentReminders(data([expense(), expense({ id: 'same-day' }), expense({ id: 'distant', dueDate: '2027-07-01' })]));
-  const prefs = { enabled: true, daysBefore: 1, time: '09:30' };
-  const now = new Date(2026, 10, 8, 12);
+  const prefs = { enabled: true, daysBefore: 3, time: '09:30' };
+  const now = new Date(2026, 10, 6, 12);
   const alarms = reminderAlarms(items, prefs, now);
   assert.equal(alarms.length, 2);
-  assert.deepEqual(alarms.map(a => [a.at.getDate(), a.at.getHours(), a.at.getMinutes()]), [[9, 9, 30], [10, 9, 30]]);
+  assert.deepEqual(alarms.map(a => [a.at.getDate(), a.at.getHours(), a.at.getMinutes()]), [[7, 9, 30], [10, 9, 30]]);
   assert.equal(reminderAlarms(items, prefs, new Date(2026, 10, 10, 12)).length, 1); // retain an inexact pending alarm from today
   assert.deepEqual(reminderAlarms(items, prefs, new Date(2026, 10, 11, 12)), []);
   assert.deepEqual(reminderAlarms(items, { ...prefs, enabled: false }, now), []);
-  assert.equal(reminderAlarms(items, { ...prefs, daysBefore: 0 }, now).length, 1);
+  assert.deepEqual(reminderAlarms(items, { ...prefs, daysBefore: 1 }, now), alarms);
   assert.equal(reminderAlarms(items, prefs, now)[0].id, alarms[0].id);
-  assert.deepEqual(reminderPreferences({ enabled: 'yes', daysBefore: 99, time: '99:99' }), { enabled: false, daysBefore: 1, time: '09:00' });
+  assert.deepEqual(reminderPreferences({ enabled: 'yes', daysBefore: 99, time: '99:99' }), { enabled: false, daysBefore: 3, time: '09:00' });
+});
+
+test('existing notification preferences adopt three days without changing opt-in or time', () => {
+  for (const daysBefore of [0, 1, 3, 7]) assert.deepEqual(reminderPreferences({ enabled: true, daysBefore, time: '08:15' }), { enabled: true, daysBefore: 3, time: '08:15' });
+  assert.deepEqual(reminderPreferences(null), { enabled: false, daysBefore: 3, time: '09:00' });
+});
+
+test('Android schedules only three days before and on due date across year rollover, never for paid items', () => {
+  const source = { key: 'card:xp', title: 'Fatura', dueDate: '2027-01-02', value: 500, kind: 'card' as const, month: '2026-12', count: 1 };
+  const prefs = { enabled: true, daysBefore: 3, time: '09:00' };
+  const now = new Date(2026, 11, 29, 12);
+  const alarms = reminderAlarms([source], prefs, now);
+  assert.deepEqual(alarms.map(a => [a.at.getFullYear(), a.at.getMonth(), a.at.getDate()]), [[2026, 11, 30], [2027, 0, 2]]);
+  assert.deepEqual(reminderAlarms([{ ...source, paid: true }], prefs, now), []);
+  assert.equal(reminderAlarms([source], prefs, new Date(2027, 0, 1, 12)).length, 1);
 });

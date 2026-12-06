@@ -56,7 +56,7 @@ import { AccountDeletion } from './components/AccountDeletion';
 import { PwaSettings, PwaStatus } from './components/PwaApp';
 import { CardSettings } from './components/CardSettings';
 import { ReminderInbox } from './components/ReminderInbox';
-import { PaymentReminders, ReminderSettings } from './components/PaymentReminders';
+import { ReminderSettings } from './components/PaymentReminders';
 import { usePaymentReminders } from './hooks/usePaymentReminders';
 import { cycleConfiguration, primaryCard, shiftedDueDate, validDate, validDay } from './utils/paymentDates';
 
@@ -1878,7 +1878,6 @@ export default function App() {
             <button type="button" key={view} aria-current={activeView === view ? 'page' : undefined} onClick={() => setActiveView(view)}>{label}</button>
           ))}
         </nav>
-        <PaymentReminders reminders={reminders} onConfigure={() => openSettings('reminders')} onViewMonth={month => { setSelectedMonth(month); setActiveView('entries'); }} />
         <div hidden={activeView !== 'monthly'} className="sereno-overview">
           <KpiCards
             totalSpent={totalSpent}

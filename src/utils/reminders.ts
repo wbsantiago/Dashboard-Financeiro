@@ -4,10 +4,12 @@ import { getLocalDateStr } from './format';
 
 export interface PaymentReminder { key: string; title: string; dueDate: string; value: number; kind: 'card' | 'boleto' | 'pix'; month: string; count: number; paid?: boolean }
 export interface ReminderPreferences { enabled: boolean; daysBefore: number; time: string }
-export const DEFAULT_REMINDERS: ReminderPreferences = { enabled: false, daysBefore: 1, time: '09:00' };
+export const REMINDER_DAYS_BEFORE = 3;
+export const DEFAULT_REMINDERS: ReminderPreferences = { enabled: false, daysBefore: REMINDER_DAYS_BEFORE, time: '09:00' };
 export function reminderPreferences(value: unknown): ReminderPreferences {
   const p = value as Partial<ReminderPreferences> | null;
-  return { enabled: p?.enabled === true, daysBefore: [0, 1, 3, 7].includes(p?.daysBefore as number) ? p!.daysBefore! : 1,
+  // Keep the legacy field compatible while applying the same timing to existing installations.
+  return { enabled: p?.enabled === true, daysBefore: REMINDER_DAYS_BEFORE,
     time: typeof p?.time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time) ? p.time : '09:00' };
 }
 export function paymentReminders(data: AppData, includePaid = false): PaymentReminder[] {
@@ -32,7 +34,7 @@ export function reminderAlarms(items: PaymentReminder[], preferences: ReminderPr
   const until = new Date(now); until.setDate(until.getDate() + 90);
   const [hour, minute] = preferences.time.split(':').map(Number);
   const alarms = new Map<string, ReminderAlarm>();
-  for (const item of items) for (const offset of new Set([0, preferences.daysBefore])) {
+  for (const item of items.filter(item => !item.paid)) for (const offset of [REMINDER_DAYS_BEFORE, 0]) {
     const [year, month, day] = item.dueDate.split('-').map(Number);
     const at = new Date(year, month - 1, day - offset, hour, minute);
     // Keep today's already scheduled alarm desired even when Android delivers it late.

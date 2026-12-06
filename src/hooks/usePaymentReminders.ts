@@ -27,10 +27,10 @@ export function usePaymentReminders(data: AppData, scope: string, ready: boolean
     if (!ready || loadedScope !== scope) return;
     setReceipts(previous => {
       if (previous.scope !== scope) return previous;
-      const items = refreshInbox(previous.items, allItems, preferences.daysBefore, clock);
+      const items = refreshInbox(previous.items, allItems, clock);
       return JSON.stringify(items) === JSON.stringify(previous.items) ? previous : { scope, items };
     });
-  }, [allItems, loadedScope, scope, ready, preferences.daysBefore, clock]);
+  }, [allItems, loadedScope, scope, ready, clock]);
   useEffect(() => {
     if (demo || !ready || receipts.scope !== scope || loadedScope !== scope) return;
     let active = true;

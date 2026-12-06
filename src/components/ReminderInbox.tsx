@@ -70,14 +70,14 @@ export function ReminderInbox({ reminders, onConfigure, onViewMonth, openRequest
       <div className="reminder-inbox-heading"><div><h2 id="reminder-inbox-title" ref={heading} tabIndex={-1}>Seus avisos</h2><p>{unread ? `${unread} não lido${unread > 1 ? 's' : ''}` : 'Você está em dia com a leitura'}</p></div><button type="button" aria-label="Fechar avisos" onClick={() => setOpen(false)}><X size={19} /></button></div>
       <div className="reminder-inbox-toolbar"><button type="button" disabled={!unread} onClick={() => reminders.markRead()}><CheckCheck size={16} />Marcar todos como lidos</button></div>
       <div ref={list} className="reminder-inbox-list">
-        {!reminders.inbox.length && <div className="reminder-inbox-empty"><Bell size={28} /><h3>Nenhum aviso por aqui</h3><p>Os vencimentos de cartões, boletos e Pix aparecem aqui quando estiverem próximos ou em atraso. Informe as datas nos cartões e lançamentos.</p></div>}
+        {!reminders.inbox.length && <div className="reminder-inbox-empty"><Bell size={28} /><h3>Nenhum aviso por aqui</h3><p>Os lembretes de cartões, boletos e Pix aparecem aqui 3 dias antes e no dia do vencimento. Informe as datas nos cartões e lançamentos.</p></div>}
         {reminders.inbox.map(receipt => {
           const item = reminders.allItems.find(i => i.key === receipt.key && i.dueDate === receipt.dueDate);
           if (!item && receipt.stage !== 'test') return null;
           const state = item?.paid ? 'Pago' : receipt.stage === 'test' ? 'Teste' : receipt.dueDate < today ? 'Em atraso' : receipt.dueDate === today ? 'Vence hoje' : 'Próximo vencimento';
           return <article key={receipt.id} className="reminder-inbox-item" data-receipt-id={receipt.id} data-unread={!receipt.readAt}>
             <div className="reminder-inbox-item-title"><strong>{item?.title ?? 'Teste de notificação'}</strong><span>{state}</span></div>
-            <p>{item ? `${item.kind === 'card' ? 'Fatura' : item.kind === 'boleto' ? 'Boleto' : 'Pix'} com vencimento em ${formatDate(item.dueDate)}.${item.paid ? ' O pagamento foi marcado no aplicativo.' : ' Confira o pagamento nos seus lançamentos.'}` : 'O envio de um aviso de teste ao Android foi solicitado.'}</p>
+            <p>{item ? `${receipt.stage === 'before' ? 'Lembrete de 3 dias antes.' : 'Lembrete do dia do vencimento.'} ${item.kind === 'card' ? 'Fatura' : item.kind === 'boleto' ? 'Boleto' : 'Pix'} com vencimento em ${formatDate(item.dueDate)}.${item.paid ? ' O pagamento foi marcado no aplicativo.' : ' Confira o pagamento nos seus lançamentos.'}` : 'O envio de um aviso de teste ao Android foi solicitado.'}</p>
             <small>Adicionado em {new Date(receipt.firstSeenAt).toLocaleDateString('pt-BR')}</small>
             <div className="reminder-inbox-item-actions">{item && <button type="button" onClick={() => { reminders.markRead(receipt.id); setOpen(false); onViewMonth(item.month); }}>Ver lançamentos</button>}</div>
           </article>;

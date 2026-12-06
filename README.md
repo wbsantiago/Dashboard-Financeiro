@@ -14,7 +14,7 @@ O [aplicativo Android com Capacitor](ANDROID.md) tem compilação separada, logi
 
 A versão Android local **0.6.1** acrescenta [proteção opcional por biometria ou bloqueio do celular](BIOMETRIA.md), em **Configurações → Privacidade → Proteção no celular**. Com a opção ativa, a confirmação aparece diretamente ao bloquear o app; cancelar mantém o conteúdo protegido. O usuário confirmou a abertura direta e seus dados no aparelho. O navegador continua usando o fluxo web.
 
-A versão local **0.7.2** acrescenta [vencimentos e lembretes](LEMBRETES.md): boleto/Pix com prazo, fechamento e vencimento por cartão, escolha do cartão principal para a virada, painel de pendências, central de avisos no sino com leitura automática dos itens visíveis e notificações opcionais no Android. Dados e backups anteriores permanecem compatíveis; registros antigos não recebem datas inventadas.
+Os [vencimentos e lembretes](LEMBRETES.md) incluem boleto/Pix com prazo, fechamento e vencimento por cartão, cartão principal para a virada e avisos no sino 3 dias antes e no dia do vencimento, sem bloco de pendências na página principal. A leitura dos avisos visíveis é automática; as notificações Android são opcionais e usam os mesmos dois momentos. Dados e backups anteriores permanecem compatíveis; registros antigos não recebem datas inventadas.
 
 A **Central de tutoriais** está em `/#/tutoriais`, com acesso pelo link **Tutoriais** no rodapé e em **Configurações → Ajuda e contato**. Inclui sete guias em texto, busca e filtros por assunto. Os espaços para vídeos do YouTube estão preparados; confira [como adicionar os vídeos](TUTORIAIS.md) depois de gravar.
 

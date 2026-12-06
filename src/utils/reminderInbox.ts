@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
-import type { PaymentReminder } from './reminders';
+import { REMINDER_DAYS_BEFORE, type PaymentReminder } from './reminders';
 import { getLocalDateStr } from './format';
 
 // Only references and read/seen dates are persisted. Titles and financial amounts stay in the planning source.
@@ -14,15 +14,16 @@ export function parseInbox(json: string | null): ReminderReceipt[] {
       && (r.readAt === undefined || Number.isFinite(r.readAt)) && ['before', 'due', 'test'].includes(r.stage)).slice(0, 80);
   } catch { return []; }
 }
-export function refreshInbox(previous: ReminderReceipt[], all: PaymentReminder[], daysBefore: number, now = new Date()) {
+export function refreshInbox(previous: ReminderReceipt[], all: PaymentReminder[], now = new Date()) {
   const today = getLocalDateStr(now), cutoff = now.getTime() - 90 * 86400000;
+  const oldestDueDate = getLocalDateStr(new Date(cutoff));
   const sources = new Map(all.map(item => [item.key, item]));
   const kept = previous.filter(r => r.firstSeenAt >= cutoff && (r.stage === 'test' || sources.get(r.key)?.dueDate === r.dueDate));
   const ids = new Set(kept.map(r => r.id));
   for (const item of all) {
-    if (item.paid) continue;
+    if (item.paid || item.dueDate < oldestDueDate) continue;
     const [year, month, day] = item.dueDate.split('-').map(Number);
-    const before = getLocalDateStr(new Date(year, month - 1, day - daysBefore));
+    const before = getLocalDateStr(new Date(year, month - 1, day - REMINDER_DAYS_BEFORE));
     if (today < before) continue;
     const stage = today < item.dueDate ? 'before' : 'due';
     const id = `${item.key}|${item.dueDate}|${stage}`;
