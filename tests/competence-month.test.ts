@@ -115,8 +115,9 @@ for (const mode of ['local', 'cloud'] as const) {
   test(`${mode}: saving closing day persists the new default and preserves other months and financial records`, async () => {
     const data = structuredClone(INITIAL_MOCK_DATA);
     data.monthlyBudgets = [budget('2026-10', 5), budget('2026-12', 7)];
+    data.defaultMonthlySalary = 9876; // Old backups remain readable without reusing this value.
     let displayed = data, payload: any, closed = false;
-    const context = { data, storageType: mode, auth: { currentUser: { uid: 'owner' } }, db: {}, selectedMonth: '2026-10', closingConfigurationMonth: '2026-11', monthNavigation: { calendarMonth: '2026-11', followCurrentMonth() {} }, getClosingDayForMonth, salaryInput: '3000', savingsInput: 10, cardClosingDayInput: 3,
+    const context = { data, storageType: mode, auth: { currentUser: { uid: 'owner' } }, db: {}, selectedMonth: '2026-10', closingConfigurationMonth: '2026-11', monthNavigation: { calendarMonth: '2026-11', followCurrentMonth() {} }, getClosingDayForMonth, savingsInput: 10, cardClosingDayInput: 3,
       setData: (update: (prev: AppData) => AppData) => { displayed = update(displayed); },
       doc: (_db: unknown, ...parts: string[]) => parts.join('/'), cleanDocument: (value: unknown) => value,
       setDoc: async (path: string, value: any, options: any) => { assert.equal(path, 'users/owner'); assert.equal(options.merge, true); payload = value; },
@@ -126,13 +127,15 @@ for (const mode of ['local', 'cloud'] as const) {
     const saved = mode === 'cloud' ? payload : displayed;
     assert.equal(saved.defaultCardClosingDay, 3);
     assert.equal(saved.monthlyBudgets.find((b: MonthlyBudget) => b.month === '2026-10').cardClosingDay, 5);
+    assert.equal(saved.monthlyBudgets.find((b: MonthlyBudget) => b.month === '2026-10').salary, 3000);
+    if (mode === 'local') assert.equal(saved.defaultMonthlySalary, 9876);
     assert.equal(saved.monthlyBudgets.find((b: MonthlyBudget) => b.month === '2026-11').cardClosingDay, 3);
     assert.equal(saved.monthlyBudgets.find((b: MonthlyBudget) => b.month === '2026-12').cardClosingDay, 7);
     assert.equal(getCompetenceMonth('2026-11-05', saved.monthlyBudgets, saved.defaultCardClosingDay), '2026-11');
     assert.equal(displayed.expenses, data.expenses);
     assert.equal(displayed.revenues, data.revenues);
     assert.equal(displayed.creditCards, data.creditCards);
-    if (mode === 'cloud') assert.deepEqual(Object.keys(payload).sort(), ['defaultCardClosingDay', 'defaultMonthlySalary', 'defaultTargetSavingsPercentage', 'monthlyBudgets', 'uid']);
+    if (mode === 'cloud') assert.deepEqual(Object.keys(payload).sort(), ['defaultCardClosingDay', 'defaultTargetSavingsPercentage', 'monthlyBudgets', 'uid']);
     assert.equal(closed, true);
   });
 }
@@ -160,7 +163,7 @@ for (const mode of ['local', 'cloud'] as const) {
       let remote: any;
       const selected = data.monthlyBudgets.find(b => b.month === selectedMonth)!;
       const context = { data, selectedMonth, closingConfigurationMonth, monthNavigation: navigation, getClosingDayForMonth,
-        storageType: mode, auth: { currentUser: { uid: 'owner' } }, db: {}, salaryInput: String(selected.salary), savingsInput: selected.targetSavingsPercentage, cardClosingDayInput: day,
+        storageType: mode, auth: { currentUser: { uid: 'owner' } }, db: {}, savingsInput: selected.targetSavingsPercentage, cardClosingDayInput: day,
         setData: (update: (prev: AppData) => AppData) => { data = update(data); },
         doc: () => 'users/owner', cleanDocument: (value: unknown) => value,
         setDoc: async (_path: string, payload: any) => { remote = payload; },
@@ -190,7 +193,7 @@ test('editing a historical closing preserves the current default and manual hist
   let resumed = false;
   const context = { data, selectedMonth: '2026-09', closingConfigurationMonth: '2026-09',
     monthNavigation: { calendarMonth: '2026-11', followCurrentMonth() { resumed = true; } }, getClosingDayForMonth,
-    storageType: 'local', salaryInput: '3000', savingsInput: 10, cardClosingDayInput: 8,
+    storageType: 'local', savingsInput: 10, cardClosingDayInput: 8,
     setData: (update: (prev: AppData) => AppData) => { data = update(data); },
     closeSettings() {}, triggerNotification() {}, formatMonthName: (value: string) => value,
   };
@@ -209,7 +212,7 @@ test('an explicit cycle change resumes automatic selection after manual navigati
   view.render(data.monthlyBudgets, 6)[1]('2026-11');
   const [selectedMonth, , navigation] = view.render(data.monthlyBudgets, 6);
   const context = { data, selectedMonth, closingConfigurationMonth: '2026-11', monthNavigation: navigation, getClosingDayForMonth,
-    storageType: 'local', salaryInput: '3000', savingsInput: 10, cardClosingDayInput: 3,
+    storageType: 'local', savingsInput: 10, cardClosingDayInput: 3,
     setData: (update: (prev: AppData) => AppData) => { data = update(data); },
     closeSettings() {}, triggerNotification() {}, formatMonthName: (value: string) => value,
   };

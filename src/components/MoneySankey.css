@@ -1,0 +1,65 @@
+.sankey-layout { display:block; }
+.money-sankey { overflow:hidden; --sankey-flow-rest:.34; --sankey-flow-active:.5; --sankey-flow-muted:.08; --sankey-primary:var(--sereno-ink); --sankey-secondary:var(--sereno-muted); --sankey-expense-ink:var(--sereno-ink); --sankey-investment-ink:var(--sereno-ink); }
+.theme-light .money-sankey { --sankey-flow-rest:.22; --sankey-flow-active:.36; --sankey-flow-muted:.07; --sankey-primary:#172d42; --sankey-secondary:#34495e; --sankey-expense-ink:#8c2237; --sankey-investment-ink:#184983; }
+.money-sankey .sereno-section-heading { margin-bottom:16px; }
+.money-sankey-context { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:5px 16px; margin-bottom:8px; }
+.money-sankey-caption { color:var(--sereno-muted); font-size:11px; line-height:1.7; }
+.money-sankey-warning-count { display:inline-flex; align-items:center; gap:7px; color:var(--sereno-danger); font-size:11px; }
+.money-sankey-warning-count i,.money-sankey-limit-warning { width:6px; height:6px; border-radius:50%; background:var(--sereno-danger); flex-shrink:0; }
+.money-sankey-limit-warning[data-severe] { background:var(--sereno-severe); }
+.money-sankey-visual { position:relative; width:100%; min-width:0; }
+.money-sankey-diagram { position:relative; width:100%; }
+.money-sankey-diagram>svg { display:block; overflow:visible; }
+.money-sankey-column-label { position:absolute; top:16px; font-size:11px; color:var(--sereno-muted); white-space:nowrap; pointer-events:none; }
+.money-sankey-node { position:absolute; display:flex; flex-direction:column; justify-content:center; gap:4px; padding:3px 0; background:transparent; border:0; color:var(--sankey-primary); text-align:left; border-radius:5px; min-width:0; }
+.money-sankey-node:focus-visible { outline-offset:2px; }
+.money-sankey-node-title { display:flex; align-items:center; gap:8px; width:100%; font-size:12px; line-height:1.5; font-weight:600; }
+.money-sankey-node-title>span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.money-sankey-node-values { display:flex; flex-wrap:wrap; gap:3px 12px; font-size:10px; line-height:1.6; color:var(--sankey-secondary); }
+.money-sankey-node-values>span { white-space:nowrap; }
+.money-sankey-node-values [data-private-value] { color:var(--sankey-primary); font-variant-numeric:tabular-nums; }
+.money-sankey-node[data-kind=income] .money-sankey-node-title,.money-sankey-node[data-kind=expenses] .money-sankey-node-title,.money-sankey-node[data-kind=investment] .money-sankey-node-title { font-size:14px; }
+.money-sankey-node[data-kind=income] [data-private-value],.money-sankey-node[data-kind=expenses] [data-private-value],.money-sankey-node[data-kind=investment] [data-private-value] { font-size:16px; font-weight:600; }
+.money-sankey-node[data-kind=investment] .money-sankey-node-title,.money-sankey-node[data-kind=investment] [data-private-value] { color:var(--sankey-investment-ink); }
+.money-sankey-mobile-node[data-kind=investment] .money-sankey-node-title,.money-sankey-mobile-node[data-kind=investment] [data-private-value] { color:var(--sereno-balance); }
+.money-sankey-node[data-kind=expenses] .money-sankey-node-title { color:var(--sankey-expense-ink); }
+.money-sankey-mobile-node[data-kind=expenses] .money-sankey-node-title { color:var(--sereno-expense); }
+.money-sankey-node[data-kind=shortfall] .money-sankey-node-title { color:var(--sankey-expense-ink); }
+.money-sankey-mobile-node[data-kind=shortfall] .money-sankey-node-title { color:var(--sereno-danger); }
+.money-sankey-node-share { color:var(--sankey-secondary); font-size:10px; font-weight:400; }
+.money-sankey-node:not([data-kind=category]) .money-sankey-node-share,.money-sankey-node:not([data-kind=category]) .money-sankey-investment-caption { color:var(--sankey-primary); }
+.money-sankey-node:not([data-kind=category]) .money-sankey-node-values { flex-direction:column; align-items:flex-start; gap:2px; }
+.money-sankey-node[data-kind=investment] .money-sankey-investment-caption { display:none; }
+.money-sankey-investment-caption { color:var(--sereno-muted); font-size:10px; line-height:1.4; }
+.money-sankey-mobile-allocation { padding-top:16px; }
+.money-sankey-mobile-roots { display:flex; flex-wrap:wrap; gap:10px 16px; }
+.money-sankey-mobile-roots>button { flex:1; min-width:140px; }
+.money-sankey-mobile-branches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:16px; padding-top:16px; border-top:1px solid var(--sereno-line); }
+.money-sankey-mobile-branches>button:only-child { grid-column:1/-1; }
+.money-sankey-mobile-node { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:6px; padding:6px 0 6px 10px; border:0; border-left:3px solid var(--sereno-muted); min-width:0; min-height:64px; text-align:left; background:transparent; color:var(--sereno-ink); }
+.money-sankey-mobile-node[data-kind=expenses] { border-color:var(--sereno-expense); }
+.money-sankey-mobile-node[data-kind=investment] { border-color:var(--sereno-balance); }
+.money-sankey-mobile-node[data-kind=shortfall] { border-color:var(--sereno-danger); }
+.money-sankey-mobile-node .money-sankey-node-title>span { white-space:normal; }
+.money-sankey-mobile-node [data-private-value] { font-size:15px; font-weight:600; }
+.money-sankey-mobile-node .money-sankey-node-values { gap:2px 8px; }
+.money-sankey-projection-note { margin-top:12px; color:var(--sereno-muted); font-size:11px; line-height:1.7; }
+.money-sankey-no-investment { margin-top:14px; }
+.money-sankey-ribbon { transition:opacity .15s; cursor:pointer; }
+.money-sankey-tooltip { position:absolute; z-index:3; padding:14px; border:1px solid var(--sereno-line); border-radius:10px; background:var(--sereno-panel); color:var(--sereno-ink); box-shadow:0 8px 28px #0003; font-size:12px; overflow-y:auto; overscroll-behavior:contain; }
+.money-sankey-tooltip-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px; }
+.money-sankey-tooltip-heading strong { font-size:13px; line-height:1.6; font-weight:650; overflow-wrap:anywhere; }
+.money-sankey-tooltip-heading button { display:grid; place-items:center; flex-shrink:0; width:30px; height:30px; margin:-5px -5px 0 0; color:var(--sereno-muted); border-radius:6px; }
+.money-sankey-tooltip dl { display:grid; gap:8px; margin:0; }
+.money-sankey-tooltip dl>div { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:3px 8px; }
+.money-sankey-tooltip dt { color:var(--sereno-muted); }
+.money-sankey-tooltip dd { font-variant-numeric:tabular-nums; font-weight:500; margin:0; }
+.money-sankey-tooltip [data-exceeded] { color:var(--sereno-danger); }
+.money-sankey-tooltip [data-severe] { color:var(--sereno-severe); font-weight:700; }
+.money-sankey-edit-limit { margin-top:12px; padding-top:10px; border-top:1px solid var(--sereno-line); width:100%; text-align:left; color:var(--sereno-link); min-height:36px; }
+.money-sankey-empty { padding:50px 16px; text-align:center; }
+.money-sankey-shortfall { margin-top:12px; color:var(--sereno-danger); font-size:12px; line-height:1.7; }
+.money-sankey-reveal { transform-origin:left; animation:money-sankey-form 1s ease-out both; }
+@keyframes money-sankey-form { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@media(max-width:600px) { .sereno-app .money-sankey { padding:18px 14px; } .money-sankey .sereno-section-heading h2 { font-size:16px; } .money-sankey .sereno-section-heading p { font-size:11px; } .money-sankey-node-values { font-size:11px; gap:2px 6px; } .money-sankey-node-title { font-size:12px; } }
+@media(prefers-reduced-motion:reduce) { .money-sankey-reveal { animation:none; } .money-sankey-ribbon { transition:none; } }

@@ -42,11 +42,11 @@ O painel recomenda um passeio guiado no primeiro acesso de cada conta/uso local 
 * **Aviso de Exclusão Inteligente**: Ao tentar excluir uma despesa associada a um parcelamento, um modal de aviso dinâmico alerta sobre a remoção automática e permanente de todas as parcelas associadas àquela compra.
 
 ### 2. 🧠 Lógica de Orçamento Inteligente (A Regra da Poupança Ideal)
-* **Cálculo Base de Teto**: O teto máximo de gastos do mês é deduzido a partir da Projeção de Salário Ideal subtraindo-se o percentual pretendido para poupança programada (Ex: meta de guardar 50% do salário).
-* **Compensação por Receita Excedente**: Caso o usuário receba entradas adicionais acima do planejado no mês, o excedente financeiro é dinamicamente somado ao teto de gastos permitido. Isso garante que a **meta absoluta de guardar o valor programado original** seja mantida com segurança matemática, reduzindo ou evitando o alerta de estouro de orçamento.
+* **Meta para guardar**: O percentual configurado é aplicado às entradas reais registradas no mês. Sem entradas, a meta é zero.
+* **Limite mensal**: Entradas reais menos a meta para guardar. A margem é esse limite menos as despesas lançadas, incluindo pendentes. O cálculo usa centavos e não desconta parcelas futuras novamente.
 * **KPI Cards Interativos**:
   * **Saldo Geral**: O balanço real do mês (Receitas Totais - Gastos Reais).
-  * **Entradas vs. Planejado**: Visão de progresso comparando recebimentos reais ao esperado.
+  * **Resumo único**: Entradas, despesas e saldo, com meta, limite, margem e parcelas futuras em tamanho menor na mesma faixa. O ícone de informação explica os cálculos.
   * **Controle de Teto**: Exibe se há margem restante ou se o orçamento estourou de forma automatizada e adaptável ao saldo flexível.
 
 ### 3. 🍩 Gráfico de pizza interativo e Orçamento por Categorias
@@ -126,17 +126,25 @@ npm run build
 1. **Otimização do Gráfico Pizza**: O diâmetro do donut e da fiação do gráfico pizza foi aumentado, enquanto o label descritivo central foi reposicionado para maior harmonia espacial.
 2. **Qualidade Textual**: Aumentado o tamanho da fonte da legenda de proporções em aproximadamente 50%, proporcionando excelente leitura mesmo à distância.
 3. **Casamento de Layout e Bento-Grid**: A altura dos cards foi calibrada em conjunto (`h-[569px]` e `h-[235px]`) para que o gráfico pizza de categorias e os gráficos temporais se alinhem perfeitamente na grade horizontal, evitando estouros indesejados e mantendo o contorno retangular limpo.
-4. **Precisão Algorítmica**: Ajustada e integrada a regra que acrescenta os ganhos adicionais do mês ao teto de gastos permitido, permitindo de forma fluida manter intactas as metas originais de poupança em todos os meses.
+4. **Precisão dos cálculos**: Meta e limite mensal usam exclusivamente as entradas reais, com arredondamento em centavos. A renda planejada deixou as telas e os cálculos; campos de backups antigos são preservados somente por compatibilidade.
 
 ### Demonstração local com dados fictícios
 
 Com o servidor de desenvolvimento aberto, acesse `http://127.0.0.1:3000/?demo=2026` para visualizar despesas, receitas, cartões e orçamentos de janeiro a dezembro. Essa demonstração só funciona em desenvolvimento: não inicializa o Firebase e mantém as alterações apenas na memória, sem substituir os dados salvos no navegador. Atualizar a página restaura os exemplos; o link **Voltar aos meus dados** abre o uso normal.
 
+### Gráfico da visão geral
+
+O Sankey é o padrão também no uso normal e no build de produção. Em **Configurações → Aparência → Gráfico da visão geral**, escolha **Sankey** ou **Pizza e limites**. A escolha não altera lançamentos, metas ou dados da conta. Ela é lembrada neste navegador somente com autorização das preferências opcionais; ao revogar, o registro é removido. Na demonstração, permanece apenas em memória.
+
+O fluxo mostra **Entradas → Despesas / Guardar e investir → Categorias das despesas**. Toda diferença positiva entre entradas e despesas é uma projeção para guardar e investir, sem registrar um aporte nem descontar a meta duas vezes. Quando faltam entradas, **Falta cobrir** mostra a diferença sem aumentar a renda. Percentuais dos destinos usam entradas como base; categorias usam o total das despesas. O teto de cada categoria é independente do limite mensal e aparece nos detalhes, acessíveis por mouse, teclado ou toque. **Ajustar limites** permanece no gráfico.
+
+Valores seguem a opção de privacidade. No celular, o fluxo principal aparece acima do detalhamento por categoria, sem rolagem horizontal. A alternativa Pizza mantém as barras e a distribuição anteriores. Esta entrega não inclui simulação de planos, publicidade, cobrança, cupons ou o piloto bancário.
+
 ### Cookies e armazenamento
 
 O aviso inicial oferece rejeição dos opcionais, aceite e personalização, sem bloquear o planejamento nem considerar a navegação como consentimento. Os opcionais começam desativados. A área **Privacidade → Gerenciar escolhas** e o link **Cookies e preferências** no rodapé permitem rever ou revogar a decisão.
 
-A categoria opcional controla somente `app-theme` e `hide-mobile-budgets`. Sem autorização válida, essas preferências funcionam durante a visita, sem leitura ou gravação persistente. A revogação remove apenas essas chaves e é respeitada pelas demais abas. O planejamento financeiro, a sessão, o modo local/nuvem e a escolha de ocultar valores não são apagados.
+A categoria opcional controla somente `app-theme`, `overview-chart` e `hide-mobile-budgets`. Sem autorização válida, essas preferências funcionam durante a visita, sem leitura ou gravação persistente. A revogação remove apenas essas chaves e é respeitada pelas demais abas. O planejamento financeiro, a sessão, o modo local/nuvem e a escolha de ocultar valores não são apagados.
 
 A decisão é registrada localmente em `financas10-cookie-choice`, com finalidade, origem da escolha, versão do aviso, data e validade de 180 dias (prazo adotado pelo aplicativo, não prazo legal obrigatório). Mudanças de finalidades devem atualizar `COOKIE_POLICY_VERSION` e exigir nova escolha. A demonstração mantém as decisões apenas em memória. O aplicativo não inclui ferramentas de publicidade ou análise de audiência; novas integrações precisam de avaliação e bloqueio efetivo antes de qualquer consentimento aplicável.
 

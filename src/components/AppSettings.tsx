@@ -6,6 +6,7 @@ import { useBackHandler } from '../hooks/useBackHandler';
 import { AppLockSettings } from './AppLockSettings';
 
 export type SettingsSection = 'budget' | 'reminders' | 'data' | 'privacy' | 'appearance' | 'app' | 'help';
+export type OverviewChart = 'sankey' | 'pie';
 const sections = [
   { id: 'budget', label: 'Orçamento do mês', icon: Wallet },
   { id: 'reminders', label: 'Lembretes', icon: Bell },
@@ -23,6 +24,7 @@ interface Props {
   onClose: () => void;
   budgetContent: React.ReactNode;
   appContent: React.ReactNode;
+  chartPreference?: { value: OverviewChart; onChange: (value: OverviewChart) => void };
   remindersContent: React.ReactNode;
   cloudConnected: boolean;
   theme: 'light' | 'dark' | 'system';
@@ -108,7 +110,7 @@ export function AppSettings(p: Props) {
         <div className="settings-content" aria-busy={busy}>
           <h3>{sections.find(s => s.id === p.section)?.label}</h3>
           {error && <p className="settings-error" role="alert">{error}</p>}
-          {p.section === 'budget' && <><p className="settings-description">Ajuste a renda prevista, a meta de poupança e os cartões usados nos lançamentos.</p>{p.budgetContent}</>}
+          {p.section === 'budget' && <><p className="settings-description">Defina a meta para guardar sobre as entradas reais e configure os cartões usados nos lançamentos.</p>{p.budgetContent}</>}
           {p.section === 'app' && p.appContent}
           {p.section === 'reminders' && p.remindersContent}
           {p.section === 'data' && <>
@@ -137,11 +139,19 @@ export function AppSettings(p: Props) {
             <div className="settings-danger-zone"><div><h4>Conta e dados da nuvem</h4><p>Exclusão permanente do cadastro do Mês de Boa e do planejamento de todos os meses na nuvem. Não exclui sua conta Google, a cópia local ou backups exportados.</p>{!p.accountDeletionEnabled && <p>A solicitação é atendida por e-mail. Abra as instruções e envie o pedido a partir do e-mail da conta usada no Mês de Boa. Nenhum dado é apagado ao abrir a página.</p>}</div>{p.accountDeletionEnabled && p.onDeleteAccount ? <button type="button" className="settings-danger" onClick={p.onDeleteAccount} disabled={!cloud && !p.demoMode}><Trash2 size={16} />Excluir conta</button> : <a className="settings-danger" href="./excluir-conta.html"><Trash2 size={16} />Solicitar exclusão da conta</a>}</div>
           </>}
           {p.section === 'appearance' && <>
-            <p className="settings-description">{p.rememberAppearance ? 'Tema e exibição dos orçamentos podem ser lembrados neste navegador, conforme sua escolha de cookies.' : 'Tema e exibição dos orçamentos valem nesta visita. Para lembrá-los entre visitas, autorize as preferências opcionais.'} A opção de ocultar valores é mantida para respeitar sua privacidade na tela.</p>
+            <p className="settings-description">{p.rememberAppearance ? 'Tema, gráfico e exibição dos orçamentos podem ser lembrados neste navegador, conforme sua escolha de cookies.' : 'Tema, gráfico e exibição dos orçamentos valem nesta visita. Para lembrá-los entre visitas, autorize as preferências opcionais.'} A opção de ocultar valores é mantida para respeitar sua privacidade na tela.</p>
             <button type="button" className="settings-text-button" onClick={p.onOpenCookiePreferences}>Rever preferências de cookies</button>
             <div className="settings-action"><div><h4>Tema</h4><p>Escolha a aparência ou acompanhe o tema do dispositivo.</p></div><div className="settings-theme-options" role="group" aria-label="Tema">{(['light', 'dark', 'system'] as const).map(t => <button type="button" key={t} className="settings-secondary" aria-pressed={p.theme === t} onClick={() => p.onThemeChange(t)}>{t === 'light' ? 'Claro' : t === 'dark' ? 'Escuro' : 'Automático'}</button>)}</div></div>
+            {p.chartPreference && <fieldset className="settings-chart-choice">
+              <legend>Gráfico da visão geral</legend>
+              <p>Escolha como visualizar seus gastos e limites. O padrão é Sankey.</p>
+              <div className="settings-chart-options">
+                <label><input type="radio" name="overview-chart" value="sankey" checked={p.chartPreference.value === 'sankey'} onChange={() => p.chartPreference?.onChange('sankey')} /><span><strong>Sankey</strong><small>Entradas, despesas e valor para guardar e investir.</small></span></label>
+                <label><input type="radio" name="overview-chart" value="pie" checked={p.chartPreference.value === 'pie'} onChange={() => p.chartPreference?.onChange('pie')} /><span><strong>Pizza e limites</strong><small>Distribuição por categoria e barras de uso dos tetos.</small></span></label>
+              </div>
+            </fieldset>}
             <label className="settings-check"><div><h4>Ocultar valores</h4><p>Substitui os valores em reais por asteriscos (****) e oculta a escala numérica dos gráficos. Categorias, percentuais e gráficos continuam visíveis. Campos de valor são revelados durante a edição. Isso não altera nem protege o arquivo salvo.</p></div><input type="checkbox" checked={p.privacyMode} onChange={e => p.onPrivacyModeChange(e.target.checked)} /></label>
-            <label className="settings-check"><div><h4>Recolher orçamentos no celular</h4><p>Deixe a visão mensal mais enxuta em telas pequenas.</p></div><input type="checkbox" checked={p.hideMobileBudgets} onChange={e => p.onHideMobileBudgetsChange(e.target.checked)} /></label>
+            {(!p.chartPreference || p.chartPreference.value === 'pie') && <label className="settings-check"><div><h4>Recolher orçamentos no celular</h4><p>Deixe a visão mensal mais enxuta em telas pequenas.</p></div><input type="checkbox" checked={p.hideMobileBudgets} onChange={e => p.onHideMobileBudgetsChange(e.target.checked)} /></label>}
           </>}
           {p.section === 'help' && <>
             <div className="settings-action"><div><h4>Passeio pelo painel</h4><p>Veja onde escolher o mês, registrar entradas e despesas e consultar o resumo mensal.</p></div><button type="button" className="settings-secondary" onClick={p.onReplayTour}>Refazer passeio</button></div>

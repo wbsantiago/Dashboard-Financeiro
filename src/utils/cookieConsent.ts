@@ -1,7 +1,7 @@
 export const COOKIE_CHOICE_KEY = 'financas10-cookie-choice';
 export const COOKIE_POLICY_VERSION = '2026-10-25';
 export const COOKIE_CHOICE_TTL = 180 * 24 * 60 * 60 * 1000;
-export const OPTIONAL_PREFERENCE_KEYS = ['app-theme', 'hide-mobile-budgets'] as const;
+export const OPTIONAL_PREFERENCE_KEYS = ['app-theme', 'hide-mobile-budgets', 'overview-chart'] as const;
 export type OptionalPreferenceKey = typeof OPTIONAL_PREFERENCE_KEYS[number];
 export type ChoiceSource = 'banner' | 'preferences';
 export interface CookieChoice {

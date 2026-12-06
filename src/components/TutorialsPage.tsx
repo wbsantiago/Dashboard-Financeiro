@@ -69,7 +69,7 @@ export default function TutorialsPage({ guideId }: { guideId: string | null }) {
       <section className="tutorial-start" aria-labelledby="tutorial-start-title">
         <div className="tutorial-start-intro"><span className="tutorial-start-icon" aria-hidden="true"><BookOpen size={26} /></span><h2 id="tutorial-start-title">Seu primeiro mês<br />mais organizado.</h2><p>Comece pelo essencial. Em um só guia, você prepara o mês e entende como acompanhar seus registros.</p><a href="#/tutoriais/primeiros-passos" className="sereno-primary">Começar pelo básico<ArrowRight size={16} /></a></div>
         <ol className="tutorial-start-steps">
-          <li><span>1</span><div><h3>Prepare seu planejamento</h3><p>Escolha o mês, a renda prevista e sua meta para guardar.</p></div></li>
+          <li><span>1</span><div><h3>Prepare seu planejamento</h3><p>Escolha o mês e o percentual das entradas que pretende guardar.</p></div></li>
           <li><span>2</span><div><h3>Faça o primeiro lançamento</h3><p>Registre uma entrada ou despesa e escolha a categoria.</p></div></li>
           <li><span>3</span><div><h3>Acompanhe e salve uma cópia</h3><p>Confira o resumo do mês e aprenda a exportar seu backup.</p></div></li>
         </ol>

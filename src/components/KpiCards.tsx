@@ -4,60 +4,50 @@ import { PrivateValue } from './PrivateValue';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Calculator, X } from 'lucide-react';
 import { formatCurrency, getInstallmentInfo, formatMonthName } from '../utils/format';
 import { Expense } from '../types';
+import { calculateMonthlyPlan } from '../utils/monthlyPlan';
+import { useBackHandler } from '../hooks/useBackHandler';
+import './FinancialSummary.css';
+import { SummaryInfo } from './SummaryInfo';
 
 interface KpiCardsProps {
   totalSpent: number;
-  salary: number; // O salário ideal definido pelo usuário
   targetSavingsPercentage: number;
   extraIncome: number; // Freelance / Outros adicionais
   selectedMonth: string;
   futureInstallmentsDebt?: number;
   expenses?: Expense[];
-  totalCategoryLimits?: number;
-  onEditBudget: () => void;
 }
 
 export const KpiCards: React.FC<KpiCardsProps> = ({
   totalSpent,
-  salary,
   targetSavingsPercentage,
   extraIncome,
   selectedMonth,
   futureInstallmentsDebt = 0,
   expenses = [],
-  totalCategoryLimits,
-  onEditBudget,
 }) => {
   const [showDebtDetails, setShowDebtDetails] = useState(false);
+  const debtDialog = useRef<HTMLDivElement>(null);
+  useBackHandler(showDebtDetails, () => setShowDebtDetails(false), 120);
+  useEffect(() => {
+    if (!showDebtDetails) return;
+    const previousFocus = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    debtDialog.current?.focus({ preventScroll: true });
+    return () => {
+      document.body.style.overflow = overflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, [showDebtDetails]);
   const totalRevenue = extraIncome; // O rendimento do mês é estritamente a somatória de todas as entradas reais cadastradas
   const balance = totalRevenue - totalSpent;
 
-  // O que está previsto no mês (rendimento fixo planejado)
-  const previstoNoMes = salary;
-
-  // O quanto será guardado (poupança programada em valor real)
-  const planejadoGuardar = previstoNoMes * (targetSavingsPercentage / 100);
-
-  // Receita que superou o salário ideal no mês (se houver)
-  const receitaExcedente = Math.max(0, totalRevenue - salary);
-
-  // O Teto Base de Gastos é calculado a partir do que está previsto menos o quanto será guardado
-  const maxSpentAllowed = previstoNoMes - planejadoGuardar;
-  const plannedSavings = planejadoGuardar;
-  
-  // O teto é acrescido do excedente de receita, mantendo a poupança ideal absoluta pretendida
-  const adjustedMaxSpentAllowed = maxSpentAllowed + receitaExcedente;
-
-  // Diferença do gasto com relação ao planejado ajustado (estouro ou margem)
-  const budgetDiff = adjustedMaxSpentAllowed - totalSpent;
-  const isOverBudget = totalSpent > adjustedMaxSpentAllowed;
-
-  // Diferença entre entradas reais e projeção de salário ideal
-  const revenueVsIdealDiff = totalRevenue - salary;
+  const plan = calculateMonthlyPlan(targetSavingsPercentage, totalRevenue, totalSpent);
 
   // Filtra as despesas do mês selecionado que contribuem para a dívida futura
   const expensesInMonth = expenses.filter(e => e.month === selectedMonth);
@@ -83,30 +73,29 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
 
   return (
     <div className="sereno-kpis" id="kpi-cards-grid">
-      <section className="sereno-totals" id="monthly-totals" aria-label="Resumo do mês">
-        <div><p>Entradas do mês</p><PrivateValue as="strong" className="privacy-value">{formatCurrency(totalRevenue)}</PrivateValue></div>
-        <div><p>Despesas lançadas</p><PrivateValue as="strong" className="privacy-value">{formatCurrency(totalSpent)}</PrivateValue></div>
-        <div><p>Saldo do mês</p><PrivateValue as="strong" className={'privacy-value ' + (balance < 0 ? 'sereno-danger-text' : 'sereno-good-text')}>{formatCurrency(balance)}</PrivateValue><small>Entradas menos despesas lançadas</small></div>
-      </section>
-      <section className="sereno-panel sereno-planning" aria-labelledby="planning-title">
-        <div className="sereno-section-heading"><h2 id="planning-title">Seu planejamento</h2><button type="button" className="sereno-link" onClick={onEditBudget}>Ajustar</button></div>
-        <div className="sereno-plan-grid">
-          <div><p>Renda planejada</p><PrivateValue as="strong" className="privacy-value">{formatCurrency(salary)}</PrivateValue></div>
-          <div><p>Meta para guardar ({targetSavingsPercentage}%)</p><PrivateValue as="strong" className="privacy-value">{formatCurrency(plannedSavings)}</PrivateValue></div>
-          <div><p>Limite de gastos do mês</p><PrivateValue as="strong" className="privacy-value">{formatCurrency(adjustedMaxSpentAllowed)}</PrivateValue></div>
-          <div><p>Parcelas dos próximos meses</p><button type="button" className="sereno-debt-link" onClick={() => setShowDebtDetails(true)}><PrivateValue as="span" className="privacy-value">{formatCurrency(futureInstallmentsDebt)}</PrivateValue><span aria-hidden="true">›</span></button></div>
+      <section className="sereno-totals financial-summary" id="monthly-totals" aria-label="Resumo do mês">
+        <div className="financial-summary-main"><p>Entradas do mês</p><PrivateValue as="strong" className="privacy-value">{formatCurrency(totalRevenue)}</PrivateValue></div>
+        <div className="financial-summary-main"><p>Despesas lançadas</p><PrivateValue as="strong" className="privacy-value">{formatCurrency(totalSpent)}</PrivateValue></div>
+        <div className="financial-summary-main"><p className="financial-summary-balance-label">Saldo do mês <SummaryInfo /></p><PrivateValue as="strong" className={'privacy-value ' + (balance < 0 ? 'sereno-danger-text' : 'sereno-good-text')}>{formatCurrency(balance)}</PrivateValue></div>
+        <div className="financial-summary-planning" aria-label="Metas e compromissos">
+          <div data-summary="savings"><p>Meta para guardar ({targetSavingsPercentage}%)</p><PrivateValue as="strong">{formatCurrency(plan.plannedSavings)}</PrivateValue></div>
+          <div data-summary="limit"><p>Limite do mês</p><PrivateValue as="strong">{formatCurrency(plan.spendingLimit)}</PrivateValue></div>
+          <div data-summary="margin"><p>{plan.margin < 0 ? 'Acima do limite' : 'Margem no limite'}</p><PrivateValue as="strong" className={plan.margin < 0 ? 'sereno-danger-text' : undefined}>{formatCurrency(Math.abs(plan.margin))}</PrivateValue></div>
+          <div data-summary="installments"><p>Parcelas futuras</p><button type="button" className="financial-summary-debt" aria-label="Ver parcelas dos próximos meses" onClick={() => setShowDebtDetails(true)}><PrivateValue>{formatCurrency(futureInstallmentsDebt)}</PrivateValue><span aria-hidden="true">›</span></button></div>
         </div>
-        <p className={isOverBudget ? 'sereno-danger-text sereno-margin' : 'sereno-good-text sereno-margin'}>{isOverBudget ? 'Acima do limite do mês: ' : 'Margem no limite do mês: '}<PrivateValue as="span" className="privacy-value">{formatCurrency(Math.abs(budgetDiff))}</PrivateValue></p>
-        <details className="sereno-plan-details"><summary>Como esse planejamento é calculado</summary><div>
-          <p>A renda planejada menos a meta para guardar define o limite base de gastos. Entradas acima da renda planejada ampliam esse limite, mantendo a meta em reais.</p>
-          <p>Entradas em relação ao planejado: <PrivateValue as="span" className="privacy-value">{formatCurrency(revenueVsIdealDiff)}</PrivateValue>. Limites por categoria somados: <PrivateValue as="span" className="privacy-value">{formatCurrency(totalCategoryLimits || 0)}</PrivateValue>.</p>
-          <p>O saldo considera todas as despesas lançadas no mês, inclusive as ainda não pagas. Ele não representa o saldo da sua conta bancária.</p>
-        </div></details>
       </section>
       {/* MODAL DE DETALHAMENTO DA DÍVIDA FUTURA */}
       {showDebtDetails && (
         <div className="fixed inset-0 bg-black/85 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-label="Detalhamento da dívida futura" className="bg-[#141414] border border-white/5 max-w-2xl w-full rounded-2xl p-6 shadow-2xl flex flex-col gap-4 max-h-[85vh]">
+          <div ref={debtDialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Detalhamento da dívida futura" onKeyDown={e => {
+            if (e.key === 'Escape') { e.stopPropagation(); setShowDebtDetails(false); }
+            if (e.key === 'Tab') {
+              const controls = [...(debtDialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') || [])];
+              const first = controls[0], last = controls[controls.length - 1];
+              if (e.shiftKey && (document.activeElement === first || document.activeElement === debtDialog.current)) { e.preventDefault(); last?.focus(); }
+              else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+            }
+          }} className="bg-[#141414] border border-white/5 max-w-2xl w-full rounded-2xl p-6 shadow-2xl flex flex-col gap-4 max-h-[85vh]">
             <div className="flex justify-between items-center pb-3 border-b border-white/5">
               <div className="flex items-center gap-2">
                 <Calculator className="w-5 h-5 text-indigo-400" />
@@ -116,6 +105,7 @@ export const KpiCards: React.FC<KpiCardsProps> = ({
               </div>
               <button
                 type="button"
+                aria-label="Fechar parcelas futuras"
                 onClick={() => setShowDebtDetails(false)}
                 className="p-1 hover:bg-white/5 text-slate-450 hover:text-white rounded-lg transition-colors cursor-pointer"
               >

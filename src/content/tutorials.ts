@@ -32,13 +32,13 @@ export const tutorials: Tutorial[] = [
     sections: [
       { id: 'escolha-mes', title: 'Escolha o mês que vai organizar', steps: [
         'Use as setas ao lado do mês, no topo do aplicativo, para navegar pelo calendário.',
-        'Na Visão geral, confira o resumo do mês e a área Seu planejamento.',
+        'Na Visão geral, confira o resumo com entradas, despesas, saldo, meta e compromissos do mês.',
       ] },
       { id: 'defina-plano', title: 'Defina seu planejamento', steps: [
-        'Em Seu planejamento, clique em Ajustar. Você também pode abrir Configurações → Orçamento do mês.',
-        'Preencha a renda planejada e escolha o percentual que pretende guardar. São referências para organizar o mês.',
+        'Abra Configurações → Orçamento do mês.',
+        'Escolha o percentual das entradas reais que pretende guardar. A meta em reais acompanha os recebimentos registrados no mês.',
         'Confira a virada do cartão, se usar esse controle, e clique em Salvar Orçamento.',
-      ], note: 'A renda planejada não cria uma entrada recebida. Registre o recebimento em Adicionar entrada para acompanhar o saldo real.' },
+      ], note: 'Registre os recebimentos em Adicionar entrada. Sem entradas registradas, a meta em reais e o limite mensal são zero.' },
       { id: 'primeiro-registro', title: 'Registre e acompanhe', steps: [
         'Clique em Adicionar entrada para registrar um recebimento ou em Adicionar despesa para lançar um gasto.',
         'Informe a descrição, o valor, a data e a categoria. Confira os campos e salve o registro.',
@@ -115,24 +115,26 @@ export const tutorials: Tutorial[] = [
     ],
   },
   {
-    id: 'orcamento-limites', title: 'Planejar renda, poupança e limites', topic: 'planejamento',
+    id: 'orcamento-limites', title: 'Planejar a meta para guardar e os limites', topic: 'planejamento',
     description: 'Configure suas referências e acompanhe a margem de gastos de cada categoria.',
     keywords: ['salário', 'teto', 'meta', 'guardar', 'economizar', 'categoria', 'planejado'], videoUrl: null,
     sections: [
-      { id: 'renda-meta', title: 'Defina renda e meta do mês', steps: [
-        'Selecione o mês e abra Seu planejamento → Ajustar.',
-        'Informe a renda planejada e a meta percentual para guardar. Salve o orçamento.',
-        'Registre os recebimentos reais em Adicionar entrada para comparar o que recebeu com o que planejou.',
+      { id: 'renda-meta', title: 'Defina a meta do mês', steps: [
+        'Selecione o mês e abra Configurações → Orçamento do mês.',
+        'Escolha o percentual para guardar e salve o orçamento.',
+        'A meta em reais é calculada sobre as entradas registradas no mês. Novos recebimentos atualizam a meta e o limite automaticamente.',
       ] },
       { id: 'categorias', title: 'Ajuste os limites por categoria', steps: [
-        'Na Visão geral, abra Gastos e limites → Ajustar limites.',
+        'Na Visão geral, use Ajustar limites no gráfico Sankey ou em Gastos e limites, conforme sua escolha de visualização.',
         'Defina o teto das categorias que deseja acompanhar e salve os valores.',
         'Confira o percentual de utilização de cada categoria. Um excesso é destacado, mas não impede novos lançamentos.',
       ], note: 'Uma categoria sem teto aparece como Sem limite. Quando o limite está zerado e há gasto, o aplicativo sinaliza excesso sem calcular uma divisão por zero.' },
       { id: 'entender-margem', title: 'Entenda a margem do mês', steps: [
-        'O limite mensal parte da renda planejada menos o valor planejado para guardar.',
-        'Entradas reais acima da renda planejada ampliam a margem de gastos, mantendo como referência o valor originalmente planejado para guardar.',
-        'Use a explicação Como esse planejamento é calculado, na Visão geral, para conferir a regra durante o uso.',
+        'A meta para guardar é o percentual escolhido aplicado às entradas reais do mês. Exemplo: entradas de R$ 5.000,00 e meta de 20% representam R$ 1.000,00 para guardar.',
+        'O limite mensal é o restante das entradas após essa meta: R$ 4.000,00 no exemplo. A margem é o limite menos as despesas lançadas, inclusive as pendentes.',
+        'Se as despesas forem R$ 3.500,00, a margem no limite será R$ 500,00 e o saldo do mês será R$ 1.500,00. Saldo e margem têm finalidades diferentes.',
+        'Os tetos por categoria são referências separadas. Eles não são somados às despesas nem descontados novamente da meta ou do saldo.',
+        'O ícone de informação ao lado do saldo mostra um lembrete dessas regras. Parcelas futuras mostram os compromissos dos próximos meses, com detalhes ao selecionar o valor.',
       ], note: 'O aplicativo acompanha suas próprias metas de organização; os valores configurados não são uma recomendação de investimento.' },
     ],
   },

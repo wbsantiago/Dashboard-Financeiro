@@ -76,8 +76,10 @@ import { KpiCards } from './components/KpiCards';
 import { CategoryBudgets, type CategoryBudgetsHandle } from './components/CategoryBudgets';
 import { ExpenseTracker } from './components/ExpenseTracker';
 import { ChartsView, SpendingHistory } from './components/ChartsView';
+import { MoneySankey } from './components/MoneySankey';
+import { calculateMonthlyPlan } from './utils/monthlyPlan';
 import { AnnualSummary } from './components/AnnualSummary';
-import { AppSettings, type SettingsSection } from './components/AppSettings';
+import { AppSettings, type SettingsSection, type OverviewChart } from './components/AppSettings';
 import { AccountMenu } from './components/AccountMenu';
 import { CookieConsent } from './components/CookieConsent';
 import { DashboardTour } from './components/DashboardTour';
@@ -88,6 +90,13 @@ import { COOKIE_CHOICE_KEY, readNecessaryPreference, writeNecessaryPreference, r
 export default function App() {
   const pwa = usePwa();
   const [cookieChoice, setCookieChoice] = useState<CookieChoice | null>(() => demoMode ? null : readCookieChoice());
+  const [overviewChart, setOverviewChart] = useState<OverviewChart>(() =>
+    !demoMode && readDisplayPreference('overview-chart', 'sankey', cookieChoice) === 'pie' ? 'pie' : 'sankey');
+  const showSankey = overviewChart === 'sankey';
+  const changeOverviewChart = (value: OverviewChart) => {
+    setOverviewChart(value);
+    if (!demoMode) writeDisplayPreference('overview-chart', value, cookieChoice);
+  };
   const [cookieManagerOpen, setCookieManagerOpen] = useState(false);
   const [cookieNotice, setCookieNotice] = useState('');
   const temporaryCookieChoice = useRef(false);
@@ -99,6 +108,7 @@ export default function App() {
     if (!demoMode && result.persisted && preferences) {
       writeDisplayPreference('app-theme', themePreference, result.choice);
       writeDisplayPreference('hide-mobile-budgets', String(hideMobileBudgets), result.choice);
+      writeDisplayPreference('overview-chart', overviewChart, result.choice);
     }
     setCookieManagerOpen(false);
     setCookieNotice(demoMode ? 'Escolha aplicada somente nesta demonstração.'
@@ -168,6 +178,11 @@ export default function App() {
   const settingsButtonRef = useRef<HTMLButtonElement>(null);
   const categoryBudgetsRef = useRef<CategoryBudgetsHandle>(null);
   const closeSettings = () => { setShowConfigPanel(false); };
+  const openCategoryLimits = () => {
+    closeSettings();
+    setActiveView('monthly');
+    requestAnimationFrame(() => categoryBudgetsRef.current?.openLimits());
+  };
   const openSettings = (section: SettingsSection) => {
     setSettingsSection(section);
     setShowConfigPanel(true);
@@ -218,7 +233,6 @@ export default function App() {
   const [showDiagnosticModal, setShowDiagnosticModal] = useState<boolean>(false);
   const [diagnosticLogs, setDiagnosticLogs] = useState<{ step: string; status: 'pending' | 'running' | 'success' | 'error'; details?: string }[]>([]);
   const [diagnosticIsRunning, setDiagnosticIsRunning] = useState<boolean>(false);
-  const [salaryInput, setSalaryInput] = useState<string>('');
   const [savingsInput, setSavingsInput] = useState<number>(20);
   const [cardClosingDayInput, setCardClosingDayInput] = useState<number>(5);
   const [showNotification, setShowNotification] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
@@ -881,13 +895,12 @@ export default function App() {
     if (!demoMode) writeNecessaryPreference('privacy-mode', String(privacyMode));
   }, [privacyMode]);
 
-  // Load active month config values into inputs
+  // Category edits must not discard an unsaved savings draft.
   useEffect(() => {
     const activeBudget = getCurrentMonthBudget();
-    setSalaryInput(activeBudget.salary.toString());
     setSavingsInput(activeBudget.targetSavingsPercentage);
     setCardClosingDayInput(getClosingDayForMonth(closingConfigurationMonth, data.monthlyBudgets, data.defaultCardClosingDay ?? 5));
-  }, [selectedMonth, closingConfigurationMonth, data]);
+  }, [selectedMonth, closingConfigurationMonth, data.monthlyBudgets, data.defaultTargetSavingsPercentage, data.defaultCardClosingDay, storageType, user?.uid]);
 
   // Helper toast notifier
   const triggerNotification = (message: string, type: 'success' | 'info' | 'error' = 'success') => {
@@ -905,7 +918,7 @@ export default function App() {
     // Fallback default structure
     return {
       month: selectedMonth,
-      salary: data.defaultMonthlySalary,
+      salary: 0, // Legacy backup field; not used for planning.
       targetSavingsPercentage: data.defaultTargetSavingsPercentage,
       cardClosingDay: data.defaultCardClosingDay ?? 5
     };
@@ -1526,9 +1539,8 @@ export default function App() {
   // Save current month's configuration adjustments
   const handleSaveMonthConfig = async (e: React.FormEvent) => {
     e.preventDefault();
-    const sal = parseFloat(salaryInput);
-    if (isNaN(sal) || sal < 0) {
-      triggerNotification('O salário inserido deve ser um número positivo.', 'error');
+    if (!Number.isFinite(savingsInput) || savingsInput < 0 || savingsInput > 100) {
+      triggerNotification('A meta para guardar deve ser de 0% a 100%.', 'error');
       return;
     }
 
@@ -1544,8 +1556,8 @@ export default function App() {
     const defaultClosingDay = closingConfigurationMonth === monthNavigation.calendarMonth
       ? closingDayVal : data.defaultCardClosingDay ?? 5;
     const newBudget: MonthlyBudget = {
+      ...(idx !== -1 ? budgetsCopy[idx] : { salary: 0 }),
       month: selectedMonth,
-      salary: sal,
       targetSavingsPercentage: savingsInput,
       cardClosingDay: closingConfigurationMonth === selectedMonth
         ? closingDayVal
@@ -1563,7 +1575,7 @@ export default function App() {
       if (closingIndex !== -1) {
         budgetsCopy[closingIndex] = { ...budgetsCopy[closingIndex], cardClosingDay: closingDayVal };
       } else {
-        budgetsCopy.push({ month: closingConfigurationMonth, salary: sal, targetSavingsPercentage: savingsInput, cardClosingDay: closingDayVal });
+        budgetsCopy.push({ month: closingConfigurationMonth, salary: 0, targetSavingsPercentage: savingsInput, cardClosingDay: closingDayVal });
       }
     }
 
@@ -1577,7 +1589,6 @@ export default function App() {
       await setDoc(doc(db!, 'users', uid), cleanDocument({
         uid: uid,
         monthlyBudgets: budgetsCopy,
-        defaultMonthlySalary: sal,
         defaultTargetSavingsPercentage: savingsInput,
         defaultCardClosingDay: defaultClosingDay
       }), { merge: true }).catch(err => handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`));
@@ -1586,7 +1597,6 @@ export default function App() {
       setData(prev => ({
         ...prev,
         monthlyBudgets: budgetsCopy,
-        defaultMonthlySalary: sal,
         defaultTargetSavingsPercentage: savingsInput,
         defaultCardClosingDay: defaultClosingDay
       }));
@@ -1668,9 +1678,7 @@ export default function App() {
   const revenuesInMonth = (data.revenues || []).filter(r => r.month === selectedMonth);
   const totalRevenues = revenuesInMonth.reduce((sum, item) => sum + item.value, 0);
 
-  // Se o usuário lançou pelo menos um rendimento, o salário que usamos para os cartões passa a ser a soma totalRevenues.
-  // Senão, adota activeBudget.salary como fallback padrão do mês para não aparecer zerado.
-  const currentMonthSalary = revenuesInMonth.length > 0 ? totalRevenues : activeBudget.salary;
+  const monthlyPlan = calculateMonthlyPlan(activeBudget.targetSavingsPercentage, totalRevenues, totalSpent);
 
   // Gasto real por categoria
   const expensesByCategory = expensesInMonth.reduce((acc, exp) => {
@@ -1678,8 +1686,6 @@ export default function App() {
     return acc;
   }, {} as Record<string, number>);
 
-  // Somatória das metas limites de todas as categorias
-  const totalCategoryLimits = effectiveCategoryBudgets.filter(b => !isArchivedExpenseCategory(effectiveCategoryBudgets, b.category)).reduce((sum, b) => sum + (b.idealLimit || 0), 0);
 
   // Média acumulada geral de todas as despesas por mês
   const uniqueMonthsWithExpenses = Array.from(new Set(data.expenses.map(e => e.month)));
@@ -1802,6 +1808,7 @@ export default function App() {
           theme={themePreference} onThemeChange={changeTheme}
           privacyMode={privacyMode} onPrivacyModeChange={setPrivacyMode}
           hideMobileBudgets={hideMobileBudgets} onHideMobileBudgetsChange={changeHideMobileBudgets}
+          chartPreference={{ value: overviewChart, onChange: changeOverviewChart }}
           onExport={handleExportData} onImport={handleImportButtonClick} onShare={isNativeApp ? handleShareBackup : undefined} nativeApp={isNativeApp}
           onUploadLocal={async () => { if (user) await handleMergeLocalDataToCloud(user.uid); }}
           onOpenCookiePreferences={() => { closeSettings(); setCookieManagerOpen(true); }} rememberAppearance={cookieChoice?.preferences === true && !temporaryCookieChoice.current}
@@ -1812,47 +1819,12 @@ export default function App() {
           remindersContent={<ReminderSettings reminders={reminders} demo={demoMode} />}
           budgetContent={<>
             <form id="settings-month-budget-form" onSubmit={handleSaveMonthConfig} className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-end">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Salário Ideal / Rendimento Fixo (R$) — {formatMonthName(selectedMonth)}
-                </label>
-                <div className="relative mt-1">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 text-sm">
-                    R$
-                  </div>
-                  <PrivateAmountInput
-                    type="number"
-                    step="0.01"
-                    className="w-full bg-zinc-900 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-white outline-none focus:border-indigo-500 font-semibold privacy-value"
-                    placeholder="Ex: 5000.00"
-                    value={salaryInput}
-                    onChange={(e) => setSalaryInput(e.target.value)}
-                    required
-                  />
-                </div>
+              <div className="settings-savings-goal">
+                <label htmlFor="month-savings-target">Meta para guardar (%) — {formatMonthName(selectedMonth)}</label>
+                <div className="settings-savings-control"><input id="month-savings-target" aria-label="Meta para guardar (%)" type="range" min="0" max="90" step="5" value={savingsInput} onChange={event => setSavingsInput(Number(event.target.value))} /><span>{savingsInput}%</span></div>
+                <p>Meta do mês: <PrivateValue>{formatCurrency(calculateMonthlyPlan(savingsInput, totalRevenues, totalSpent).plannedSavings)}</PrivateValue></p>
+                <small>Percentual das entradas registradas neste mês. O limite mensal será o restante após separar essa meta.</small>
               </div>
-
-              <div>
-                <div className="flex justify-between items-center text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  <span>Meta de Poupança Ideal (%)</span>
-                  <span className="text-indigo-400 font-bold font-mono">{savingsInput}%</span>
-                </div>
-                <div className="mt-2.5 flex items-center gap-3">
-                  <input
-                    type="range"
-                    min="0"
-                    max="90"
-                    step="5"
-                    className="flex-1 accent-indigo-500 bg-zinc-900 h-1.5 rounded-lg cursor-pointer"
-                    value={savingsInput}
-                    onChange={(e) => setSavingsInput(parseInt(e.target.value))}
-                  />
-                  <span className="text-xs text-slate-500 whitespace-nowrap">
-                    Poupe: <PrivateValue as="span" className="privacy-value">{formatCurrency(parseFloat(salaryInput || '0') * (savingsInput / 100))}</PrivateValue>
-                  </span>
-                </div>
-              </div>
-
               {mainCard ? <p className="settings-description">O fechamento do cartão principal <strong>{mainCard.name}</strong>, dia {mainCard.closingDay}, orienta a virada. Até esse dia o painel fica no mês anterior e muda no dia seguinte. Edite o cartão abaixo para alterar a regra.</p> : <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 select-none">
                   Virada do Cartão (Dia) — {formatMonthName(closingConfigurationMonth)}
@@ -1909,25 +1881,30 @@ export default function App() {
         <div hidden={activeView !== 'monthly'} className="sereno-overview">
           <KpiCards
             totalSpent={totalSpent}
-            salary={activeBudget.salary}
             targetSavingsPercentage={activeBudget.targetSavingsPercentage}
             extraIncome={totalRevenues}
             selectedMonth={selectedMonth}
             futureInstallmentsDebt={futureInstallmentsDebt}
             expenses={data.expenses}
-            totalCategoryLimits={totalCategoryLimits}
-            onEditBudget={() => openSettings('budget')}
           />
-          <div className="sereno-charts-grid" id="middle-dashboard-layout">
-            <ChartsView
+          <div className={showSankey ? 'sankey-layout' : 'sereno-charts-grid'} id="middle-dashboard-layout">
+            {showSankey ? <MoneySankey
+              revenues={data.revenues || []}
+              plannedSavings={monthlyPlan.plannedSavings}
+              expenses={data.expenses}
+              categoryBudgets={effectiveCategoryBudgets}
+              selectedMonth={selectedMonth}
+              onEditLimits={openCategoryLimits}
+            /> : <ChartsView
               expenses={data.expenses}
               categoryBudgets={effectiveCategoryBudgets}
               selectedMonth={selectedMonth}
               onEditLimits={() => categoryBudgetsRef.current?.openLimits()}
-            />
-            <div className={hideMobileBudgets ? 'sereno-hide-mobile-distribution' : ''}>
+            />}
+            <div className={!showSankey && hideMobileBudgets ? 'sereno-hide-mobile-distribution' : ''}>
               <CategoryBudgets
                 ref={categoryBudgetsRef}
+                showDistribution={!showSankey}
                 categoryBudgets={effectiveCategoryBudgets}
                 expensesByCategory={expensesByCategory}
                 onUpdateBudgets={handleUpdateCategoryBudgets}

@@ -20,6 +20,17 @@
 }
 
 .app-settings[open] { display:flex; flex-direction:column; }
+.settings-chart-choice { margin:22px 0 0; padding:0 0 22px; border:0; border-bottom:1px solid var(--line); min-width:0; }
+.settings-chart-choice legend { padding:0; font-size:14px; font-weight:650; color:var(--text); }
+.settings-chart-choice>p { margin:7px 0 14px; font-size:12px; line-height:1.7; color:var(--muted); }
+.settings-chart-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.settings-chart-options label { display:flex; align-items:flex-start; gap:10px; padding:14px; border:1px solid var(--line); border-radius:10px; cursor:pointer; min-width:0; }
+.settings-chart-options label:has(input:checked) { border-color:var(--sereno-link); background:var(--sereno-soft); }
+.settings-chart-options label:focus-within { outline:2px solid var(--sereno-link); outline-offset:3px; }
+.settings-chart-options input { margin-top:3px; flex-shrink:0; accent-color:var(--sereno-action); }
+.settings-chart-options strong { display:block; color:var(--text); font-size:13px; font-weight:650; }
+.settings-chart-options small { display:block; margin-top:5px; color:var(--muted); font-size:12px; line-height:1.7; }
+@media(max-width:600px) { .settings-chart-options { grid-template-columns:1fr; } }
 .app-settings::backdrop { background:#030810ad; backdrop-filter:blur(3px); }
 
 .theme-light .app-settings {

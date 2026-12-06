@@ -30,6 +30,7 @@ interface CategoryBudgetsProps {
   categoryBudgets: CategoryBudget[];
   expensesByCategory: Record<string, number>;
   onUpdateBudgets: (updatedBudgets: CategoryBudget[]) => void | Promise<void>;
+  showDistribution?: boolean;
 }
 
 export interface CategoryBudgetsHandle {
@@ -40,6 +41,7 @@ export const CategoryBudgets = forwardRef<CategoryBudgetsHandle, CategoryBudgets
   categoryBudgets,
   expensesByCategory,
   onUpdateBudgets,
+  showDistribution = true,
 }, ref) {
   const [distView, setDistView] = useState<'donut' | 'bars'>('donut');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -126,7 +128,8 @@ export const CategoryBudgets = forwardRef<CategoryBudgetsHandle, CategoryBudgets
   };
 
   return (
-    <div className="sereno-panel sereno-distribution" id="category-budgets-card">
+    <div className={showDistribution ? 'sereno-panel sereno-distribution' : 'category-limits-controller'} id={showDistribution ? 'category-budgets-card' : undefined}>
+      {showDistribution && <>
       <div className="sereno-section-heading"><h2>Para onde foi</h2></div>
       <div className="sereno-distribution-body">
       {pieChartData.length === 0 ? <p className="sereno-empty">Ainda não há despesas neste mês. Adicione uma despesa para ver a distribuição.</p> : <>
@@ -152,6 +155,7 @@ export const CategoryBudgets = forwardRef<CategoryBudgetsHandle, CategoryBudgets
         <button type="button" aria-label="Ver gráfico de categorias" aria-pressed={distView === 'donut'} onClick={() => { setDistView('donut'); setActiveIndex(null); }}><PieIcon size={17} /></button>
         <button type="button" aria-label="Ver lista de categorias" aria-pressed={distView === 'bars'} onClick={() => { setDistView('bars'); setActiveIndex(null); }}><List size={17} /></button>
       </div>
+      </>}
       {/* FULLSCREEN DIMMED MODAL FOR CATEGORY LIMITS CONFIGURATION */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-55 flex items-center justify-center p-4" onMouseDown={e => { if (e.target === e.currentTarget && !isSavingLimits) setIsModalOpen(false); }}>
